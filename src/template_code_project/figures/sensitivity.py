@@ -99,10 +99,7 @@ def generate_step_size_sensitivity_plot(results: Any, config: ExperimentConfig |
     )
     ax2.set_xlabel("Step Size (α)")
     ax2.set_ylabel("Final Objective Value")
-    ax2.set_title(
-        f"Solution Quality vs Step Size\nAll stable step sizes reach f(x*)={f_star:.4g}",
-        pad=12,
-    )
+    ax2.set_title("Final Objective by Step Size", pad=12)
     ax2.legend(loc="upper right", fontsize=VIZ_CONFIG["fonts"]["legend"])
     ax2.set_xscale("log")
     ax2.set_ylim(f_star - 0.1, 0.1)
@@ -111,8 +108,11 @@ def generate_step_size_sensitivity_plot(results: Any, config: ExperimentConfig |
     output_dir = project_root() / "output" / "figures"
     output_dir.mkdir(parents=True, exist_ok=True)
     plot_path = output_dir / "step_size_sensitivity.png"
-    if not save_analysis_figure(project_root(), plot_path, fig):
-        plt.savefig(plot_path, dpi=300, bbox_inches="tight", facecolor="white", edgecolor="none")
+    dpi = VIZ_CONFIG["figure"]["dpi"]
+    if not save_analysis_figure(project_root(), plot_path, fig, dpi=dpi):
+        plt.savefig(
+            plot_path, dpi=dpi, bbox_inches="tight", facecolor="white", edgecolor="none"
+        )
     plt.close()
 
     logger.info("Saved step size sensitivity plot to: %s", plot_path)

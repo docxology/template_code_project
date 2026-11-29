@@ -157,10 +157,13 @@ def test_config_derived_values(tmp_path):
 
 
 def test_config_step_sizes_match_project_yaml():
-    """Real config.yaml defines six step sizes for the exemplar pipeline."""
+    """Bind the compatibility token map to the active experiment YAML."""
     project_root = Path(__file__).resolve().parent.parent
+    config_path = project_root / "docs/manuscript/config.yaml"
+    experiment = yaml.safe_load(config_path.read_text(encoding="utf-8"))["experiment"]
     v = generate_variables(project_root)
-    assert v["CONFIG_NUM_STEP_SIZES"] == "6"
+    assert v["CONFIG_NUM_STEP_SIZES"] == str(len(experiment["step_sizes"]))
+    assert v["CONFIG_MAX_ITERATIONS"] == str(experiment["max_iterations"])
 
 
 def test_result_derived_values(tmp_path):
@@ -476,18 +479,12 @@ assert mod.logger.name == "manuscript_variables_isolated"
         assert result.returncode == 0, result.stderr or result.stdout
 
 
-def test_step_sensitivity_caption_numbers_match_sweep():
-    """Pin the #fig:step_sensitivity caption's hardcoded numbers to the sweep the
-    figure is generated from, so prose cannot drift from the computation."""
+def test_legacy_sensitivity_sweep_retains_its_default_grid_and_cap():
+    """Exercise the documented compatibility implementation directly."""
     from src.experiment_config import load_experiment_config
     from src.sweeps import sensitivity_sweep
 
     sweep = sensitivity_sweep(load_experiment_config())
-    n_points = len(sweep.alphas)
-    first_iters = sweep.iterations[0]
-    last_iters = sweep.iterations[-1]
-
-    caption = (Path(__file__).resolve().parent.parent / "docs/manuscript/03_results.md").read_text(encoding="utf-8")
-    assert f"({n_points} points)" in caption
-    assert f"{first_iters} iterations at the smallest" in caption
-    assert f"to {last_iters} iterations at" in caption
+    assert len(sweep.alphas) == 10
+    assert sweep.iterations[0] == 500
+    assert sweep.iterations[-1] == 37

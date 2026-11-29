@@ -93,7 +93,7 @@ Scripts use hardcoded parameters for reproducibility:
 
 - **Step sizes**: The compact convergence example reads `experiment.step_sizes` in `docs/manuscript/config.yaml`. The same configuration provides its iteration cap and stability and benchmark grids.
 - **Initial point**: `[0.0]` for 1D optimization
-- **Plot settings**: 300 DPI, tight bounding box
+- **Plot settings**: 150 DPI, tight bounding box
 - **Output directories**: `output/figures/`, `output/data/`
 
 ## Testing
