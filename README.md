@@ -141,9 +141,7 @@ Generates convergence plots, performs scientific validation, and saves all resul
 uv run python scripts/build_dashboard.py
 ```
 
-Builds the HTML analysis dashboard from the outputs produced above (a separate
-step — `optimization_analysis.py` does not build the dashboard itself; see
-`src/AGENTS.md` for the module split).
+The dashboard computes its data from the experiment configuration. Use `--max-iter` to raise the iteration cap for smaller custom step sizes. [Module guide](src/AGENTS.md)
 
 ### Run Tests
 

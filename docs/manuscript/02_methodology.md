@@ -34,13 +34,13 @@ The analysis exercises [`infrastructure.scientific.benchmarking.benchmark_functi
 
 ## Convergence Analysis
 
-For quadratic functions $f(x) = \frac{1}{2}x^T A x - b^T x$ where $A$ is positive definite, the convergence factor becomes [@bertsekas1999nonlinear]:
+For $f(x) = \frac{1}{2}x^T A x - b^T x$ with symmetric positive-definite Hessian $A$, let $x^\ast=A^{-1}b$ and $e_k=x_k-x^\ast$. A fixed step $\alpha>0$ gives $e_{k+1}=(I-\alpha A)e_k$. The eigenvalues $\lambda_i$ of $A$ give the worst-case factor for the Euclidean error norm [@bertsekas1999nonlinear]:
 
 $$
-\rho = \frac{|\lambda_{\max} - \alpha\lambda_{\min}|}{|\lambda_{\min} + \alpha\lambda_{\max}|}
+\rho(\alpha) = \max_{1\leq i\leq d} \lvert 1-\alpha\lambda_i\rvert.
 $$ {#eq:convergence_factor}
 
-Optimal convergence occurs when $\alpha = \frac{2}{\lambda_{\min} + \lambda_{\max}}$, yielding $\rho = \frac{\kappa - 1}{\kappa + 1}$.
+Every error direction contracts when $0<\alpha<2/\lambda_{\max}$. The step $\alpha_\ast = \frac{2}{\lambda_{\min}+\lambda_{\max}}$ minimizes the worst-case factor, giving $\rho(\alpha_\ast)=\frac{\kappa-1}{\kappa+1}$ for $\kappa=\lambda_{\max}/\lambda_{\min}$.
 
 ## Experimental Setup
 
@@ -50,7 +50,7 @@ Step sizes are not chosen ad hoc in the manuscript: they are read from `experime
 
 {{CONFIG_STEP_SIZES_BULLETS}}
 
-Labels follow the same agency taxonomy used for plot colours (`_agency_category` in the analysis script): **conservative** (small $\alpha$, slow but stable on $H=I$), **near-optimal** (including $\alpha=1$ where the method reaches $x^\ast$ in one step for this quadratic), **aggressive** ($1 < \alpha < 2$, still linearly contracting in $|x-x^\ast|$ but oscillatory in sign), and **divergent** ($|1-\alpha| \geq 1$).
+Labels follow the same agency taxonomy used for plot colours (`_agency_category` in the analysis script): **conservative** (small $\alpha$, slow but stable on $H=I$), **near-optimal** (including $\alpha=1$ where the method reaches $x^\ast$ in one step for this quadratic), **aggressive** ($1 < \alpha < 2$, still linearly contracting in $|x-x^\ast|$ but oscillatory in sign), and **divergent**, the plot label for noncontracting steps ($|1-\alpha| \geq 1$).
 
 ### Zero-Mock Testing Methodology
 

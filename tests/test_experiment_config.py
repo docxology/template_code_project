@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import yaml
 from src.experiment_config import ExperimentConfig, load_experiment_config
 from src.invariants import OptimizerSweepConfig
 
@@ -15,9 +16,10 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 class TestExperimentConfig:
     def test_load_from_project_yaml(self):
         cfg = load_experiment_config(PROJECT_ROOT)
-        assert len(cfg.step_sizes) == 6
-        assert cfg.step_sizes == (0.01, 0.1, 0.5, 1.0, 1.5, 2.5)
-        assert cfg.max_iterations == 1000
+        config_path = PROJECT_ROOT / "docs/manuscript/config.yaml"
+        experiment = yaml.safe_load(config_path.read_text(encoding="utf-8"))["experiment"]
+        assert cfg.step_sizes == tuple(experiment["step_sizes"])
+        assert cfg.max_iterations == experiment["max_iterations"]
 
     def test_defaults_when_missing_file(self, tmp_path: Path):
         cfg = load_experiment_config(tmp_path)
