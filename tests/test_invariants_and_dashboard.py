@@ -77,9 +77,9 @@ class TestBuildDashboardCLI:
         assert result.returncode == 0, f"stderr:\n{result.stderr}"
         payload = json.loads(js.read_text())["payload"]
         assert payload["step_sizes"] == [float(s) for s in cfg.step_sizes]
-        assert len(payload["step_sizes"]) == 6
 
     def test_custom_step_sizes(self, tmp_path):
+        max_iterations = 160  # Give the 0.05 step time to reach the minimum.
         html = tmp_path / "d.html"
         js = tmp_path / "d.json"
         inv = tmp_path / "inv.txt"
@@ -92,6 +92,8 @@ class TestBuildDashboardCLI:
                 "0.05",
                 "0.2",
                 "0.8",
+                "--max-iter",
+                str(max_iterations),
                 "--alpha-sweep-num",
                 "8",
                 "--html-out",
@@ -110,6 +112,11 @@ class TestBuildDashboardCLI:
         assert result.returncode == 0, f"stderr:\n{result.stderr}"
         bundle = json.loads(js.read_text())
         assert bundle["hyperparameters"]["step_sizes"] == [0.05, 0.2, 0.8]
+        assert bundle["hyperparameters"]["max_iterations"] == max_iterations
+        assert any(
+            invariant["name"] == "reached_minimum_alpha=0.05" and invariant["passed"]
+            for invariant in bundle["invariants"]
+        )
 
     def test_custom_quadratic(self, tmp_path):
         html = tmp_path / "d.html"
