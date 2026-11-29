@@ -172,7 +172,7 @@ def run_performance_benchmarking(config: ExperimentConfig | None = None) -> Path
     A = cfg.A_array()
     b = cfg.b_array()
     test_inputs = [np.array([0.0]), np.array([5.0]), np.array([20.0])]
-    diagnostic_iterations = 50
+    diagnostic_iterations = 5
 
     if infrastructure_available() and benchmark_function is not None:
         benchmark_report = benchmark_function(

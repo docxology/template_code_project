@@ -15,7 +15,7 @@ from ._common import experiment_config, get_logger, project_root
 
 
 def generate_step_size_sensitivity_plot(results: Any, config: ExperimentConfig | None = None) -> Any:
-    """Generate step size sensitivity analysis with expanded range."""
+    """Plot termination iterations and objective values across the sensitivity grid."""
     del results  # sweep uses unified α grid from sweeps.sensitivity_sweep
     logger = get_logger()
     logger.info("Generating step size sensitivity plot...")
@@ -46,17 +46,17 @@ def generate_step_size_sensitivity_plot(results: Any, config: ExperimentConfig |
         markeredgewidth=VIZ_CONFIG["lines"]["markeredgewidth"],
     )
     ax1.set_xlabel("Step Size (α)")
-    ax1.set_ylabel("Iterations to Convergence")
-    ax1.set_title(
-        "Convergence Speed vs Step Size\nIterations decrease geometrically with α",
-        pad=12,
-    )
+    ax1.set_ylabel("Iterations at Termination")
+    ax1.set_title("Termination vs Step Size", pad=12)
     ax1.set_xscale("log")
     ax1.set_yscale("log")
 
+    ax1.axhline(cfg.max_iterations, linestyle="--", color=color_secondary, label="Iteration cap")
+    ax1.legend(loc="best")
+    middle = len(sweep_alphas) // 2
     for x, y in [
         (sweep_alphas[0], sweep_iters[0]),
-        (sweep_alphas[4], sweep_iters[4]),
+        (sweep_alphas[middle], sweep_iters[middle]),
         (sweep_alphas[-1], sweep_iters[-1]),
     ]:
         ax1.annotate(
