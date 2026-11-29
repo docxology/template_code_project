@@ -22,16 +22,6 @@ The results come from `scripts/optimization_analysis.py` and are read from its C
 
 ![Sensitivity sweep on the separate stable grid defined in `src/template_code_project/core/sweeps.py`. Left, iterations at termination compared with the configured cap $N_{\max}={{CONFIG_MAX_ITERATIONS}}$. Reaching the cap can leave a nonzero error. Right, final objective values against the initial and analytic optimum references.](../../output/figures/step_size_sensitivity.png){#fig:step_sensitivity}
 
-## Quantitative Results
-
-The optimization analysis writes `output/data/optimization_results.csv` through `template_code_project.analysis.experiments.save_optimization_results`, orchestrated by `scripts/optimization_analysis.py`. That CSV is the source of truth for [@tbl:opt_results]; the supported [`infrastructure.reporting`](https://github.com/docxology/template/blob/main/infrastructure/reporting/__init__.py) API supplies reusable pipeline and cross-project summaries. Rows follow `experiment.step_sizes` in `docs/manuscript/config.yaml`; the body rows below are injected at render time from that CSV (`RESULT_TABLE_ROWS` in `scripts/z_generate_manuscript_variables.py`).
-
-| Step Size (α) | Final Solution | Objective Value | Iterations | Converged | Termination |
-|---------------|----------------|-----------------|------------|-----------|-------------|
-{{RESULT_TABLE_ROWS}}
-
-: Gradient descent outcomes per configured step size: state at termination, iteration count capped by $N_{\max} = {{CONFIG_MAX_ITERATIONS}}$, the `converged` flag from `gradient_descent()` using $\|\nabla f\| < {{CONFIG_TOLERANCE}}$, and its structured termination reason. A `non_finite` row stops before an overflowing update is serialized and retains the last finite iterate. {#tbl:opt_results}
-
 ## Convergence Rate Analysis
 
 ### Theoretical vs Empirical Convergence
@@ -42,54 +32,61 @@ Modern convergence analysis builds on foundational work in gradient methods [@ne
 
 ![Absolute objective error $|f(x_k)-f(x^\ast)|$ on a logarithmic y-axis. For the unit-Hessian example, a nonzero error has slope $2\log_{10}\rho(\alpha)$ until numerical precision limits the comparison. The exact step $\alpha=1$ makes the error zero in one update. The dashed line shows the configured plotting reference $\varepsilon={{CONFIG_CONVERGENCE_TOL}}$.](../../output/figures/convergence_rate_comparison.png){#fig:convergence_rate}
 
-For the scalar problem with $A = 1$ and optimum $x^\ast = b$, one step of gradient descent with fixed $\alpha$ gives
+For the unit Hessian $A=I$ (with $A=1$ in the scalar example), the optimum is $x^\ast=b$ and one fixed-step update gives
 $$
 x_{k+1} - x^\ast = (1 - \alpha)(x_k - x^\ast),
 $$ {#eq:scalar_linear_update}
-so the distance to the minimizer contracts by $\rho(\alpha) = |1 - \alpha|$ per iteration whenever $\rho < 1$. Equivalently, for the objective (which is a translated quadratic in $x$),
+The Euclidean error norm is multiplied by $\rho(\alpha)=|1-\alpha|$ at each update. The objective gap is $\tfrac12\|x_k-x^\ast\|_2^2$, so
 $$
-|f(x_{k+1}) - f(x^\ast)| \approx \rho(\alpha)^2 \, |f(x_k) - f(x^\ast)|
+f(x_{k+1})-f(x^\ast) = \rho(\alpha)^2\bigl(f(x_k)-f(x^\ast)\bigr).
 $$ {#eq:convergence_bound}
-in the neighbourhood of $x^\ast$ for this model (the per-iteration objective contraction in [@eq:convergence_bound]), which explains the straight-line segments on the log--error plot in [@fig:convergence_rate] for stable $\alpha$.
+These equalities hold in exact arithmetic at every iterate. For $0<\rho(\alpha)<1$, the objective-gap factor in [@eq:convergence_bound] explains the straight-line segments in [@fig:convergence_rate] above the roundoff floor.
 
 Our experimental grid uses $\alpha \in \{{{CONFIG_STEP_SIZES_CSV}}\}$, spanning conservative, near-optimal, aggressive, and divergent regimes for $H = I$.
 
 ### Error Bounds
 
-The error after $k$ iterations is bounded geometrically by [@eq:error_bound]:
+For a symmetric positive-definite Hessian, the fixed-step spectral factor $\rho(\alpha)$ bounds the error after $k\geq 1$ updates by [@eq:error_bound]:
 
 $$
-\|x_k - x^*\| \leq \left(\frac{\kappa - 1}{\kappa + 1}\right)^k \|x_0 - x^*\|
+\|x_k-x^\ast\|_2 \leq \rho(\alpha)^k \|x_0-x^\ast\|_2.
 $$ {#eq:error_bound}
 
-where $\kappa = \frac{\lambda_{\max}}{\lambda_{\min}}$ is the condition number. For our test problem with $A = I$, we have $\kappa = 1$, which yields a linear contraction factor of $\rho = |1 - \alpha|$ in the iterate error ([@eq:scalar_linear_update]). Thus $\alpha = 1$ is the exact minimizer step in one update for this quadratic, $\alpha < 1$ gives monotone geometric decay, $1 < \alpha < 2$ yields signed oscillations but still $\rho < 1$, and $\alpha \geq 2$ implies $\rho \geq 1$ (divergence). [@tbl:opt_results] and [@fig:convergence; @fig:step_sensitivity; @fig:convergence_rate] ground these statements in the numbers produced by this repository run.
+For $A=I$ the bound is an equality by [@eq:scalar_linear_update]. For $0<\alpha<1$, the signed error shrinks without changing sign. For $1<\alpha<2$, it alternates while shrinking. [@tbl:opt_results] and [@fig:convergence; @fig:step_sensitivity; @fig:convergence_rate] ground these statements in the numbers produced by this repository run.
 
 ### Performance Metrics
 
-**Iteration Complexity**: The number of iterations required to achieve accuracy $\epsilon$ is:
+For $x_0\ne x^\ast$, take a relative target $0<\epsilon<1$ and require $\|x_k-x^\ast\|_2\leq\epsilon\|x_0-x^\ast\|_2$. When $0<\rho(\alpha)<1$, the bound gives the following smallest guaranteed update count [@polyak1964some].
 
 $$
-k \geq \frac{\log(\epsilon)}{\log(\rho)}
+k_\epsilon=\left\lceil \frac{\log(\epsilon)}{\log(\rho(\alpha))} \right\rceil.
 $$ {#eq:iteration_complexity}
 
-where $\rho = \sqrt{\frac{\kappa - 1}{\kappa + 1}}$ is the convergence factor [@polyak1964some].
+This count is exact for the unit Hessian. When $\rho(\alpha)=0$, one update reaches the minimizer. An initial point at the minimizer needs zero updates. When $\rho(\alpha)\geq 1$, the bound gives no finite worst-case guarantee of meeting the relative target. The convergence flag in [@tbl:opt_results] uses the configured absolute gradient tolerance and iteration cap.
 
-Per-step contraction factors $\rho = |1-\alpha|$ and qualitative iteration demand for small fixed $\epsilon$ (see [@eq:iteration_complexity]) are:
+The generated summary uses $\rho(\alpha)=|1-\alpha|$ and the fixed relative target in [@eq:iteration_complexity]. It labels noncontracting steps **divergent**.
 
 {{RESULT_CONVERGENCE_FACTORS}}
+
+## Quantitative Results
+
+The optimization analysis writes `output/data/optimization_results.csv` through `template_code_project.analysis.experiments.save_optimization_results`, orchestrated by `scripts/optimization_analysis.py`. That CSV is the source of truth for [@tbl:opt_results]; the supported [`infrastructure.reporting`](https://github.com/docxology/template/blob/main/infrastructure/reporting/__init__.py) API supplies reusable pipeline and cross-project summaries. Rows follow `experiment.step_sizes` in `docs/manuscript/config.yaml`; the body rows below are injected at render time from that CSV (`RESULT_TABLE_ROWS` in `scripts/z_generate_manuscript_variables.py`).
+
+| Step Size (α) | Final Solution | Objective Value | Iterations | Converged | Termination |
+|---------------|----------------|-----------------|------------|-----------|-------------|
+{{RESULT_TABLE_ROWS}}
+
+: Gradient descent outcomes per configured step size: state at termination, iteration count capped by $N_{\max} = {{CONFIG_MAX_ITERATIONS}}$, the `converged` flag from `gradient_descent()` using $\|\nabla f\| < {{CONFIG_TOLERANCE}}$, and its structured termination reason. A `non_finite` row stops before an overflowing update is serialized and retains the last finite iterate. {#tbl:opt_results}
 
 ## Performance Analysis
 
 ### Convergence Speed
 
-The results show a clear trade-off between step size and convergence speed:
-
-- Small step sizes require more iterations but provide stable convergence
-- Large step sizes converge faster but may be less stable in more complex problems
+For the unit Hessian, moving a stable step closer to $\alpha=1$ reduces $\rho(\alpha)$ and can reduce the number of updates for a fixed relative error target.
 
 ### Solution Accuracy
 
-{{RESULT_NUM_CONVERGED}} of {{CONFIG_NUM_STEP_SIZES}} tested step sizes achieved the analytical optimum within numerical precision:
+{{RESULT_NUM_CONVERGED}} of {{CONFIG_NUM_STEP_SIZES}} tested step sizes met the configured gradient stopping rule:
 
 - Target solution: $x = {{RESULT_OPTIMUM_X}}$ (relative error $< 10^{-4}$ for converged settings)
 - Target objective: $f(x) = {{RESULT_OPTIMUM_F}}$ (absolute error $< {{CONFIG_CONVERGENCE_TOL}}$ for converged settings)
