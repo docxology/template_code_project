@@ -29,6 +29,27 @@ dev = [
     "pygments>=2.20.0",
 ]
 
+[tool.setuptools]
+package-dir = {"" = "src"}
+# Retain importable legacy modules, including the documented optimizer and config paths.
+py-modules = [
+    "__init__",
+    "_runtime",
+    "documentation",
+    "experiment_config",
+    "invariants",
+    "manuscript_variables",
+    "optimizer",
+    "project_paths",
+    "sweeps",
+    "viz_config",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+# These package-context implementations go in the wheel only under the project namespace.
+include = ["template_code_project", "template_code_project.*"]
+
 [tool.pytest.ini_options]
 # RASP Strict Assertion: Tests must be clearly separated and structurally identifiable
 pythonpath = [".", "src"]
