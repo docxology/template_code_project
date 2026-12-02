@@ -1,0 +1,4 @@
+# Preserve the compatibility imports used when running from the source distribution.
+recursive-include src/analysis *.py
+recursive-include src/figures *.py
+include src/benchmark_support.py src/dashboard.py src/dashboard_panels.py src/dashboard_payload.py
