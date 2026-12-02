@@ -113,7 +113,9 @@ For a positive-definite quadratic, contraction requires $0 < \alpha < 2/\lambda_
 
 [@fig:complexity] provides a visualization of the algorithm's computational characteristics, including time and space complexity analysis across different problem scales.
 
-![Six-panel complexity diagnostic. The top panels show the recorded iteration counts and final objective errors. The middle panels compare observed work with a theoretical proxy and show the contraction factor $|1-\alpha|$. The bottom panels compare theoretical stability regions and contraction factors for the illustrated Hessian scales.](../../output/figures/algorithm_complexity.png){#fig:complexity}
+![Six-panel complexity diagnostic. The top panels show the recorded iteration counts and final objective errors. The middle panels compare the observed and theoretical update counts for reducing the objective gap to $1/e$ of its initial value and show the contraction factor $|1-\alpha|$. The bottom panels compare stability regions and contraction factors for the illustrated Hessian scales.](../../output/figures/algorithm_complexity.png){#fig:complexity}
+
+For the illustrated quadratic with $H=LI$ and a nonoptimal start, the objective gap is multiplied by $\rho^2$ at each update. The plotted theoretical count is $\lceil\log(1/e)/(2\log\rho)\rceil$ for $0<\rho<1$, with one update for $\rho=0$ and no finite count for $\rho\geq1$. The observed series uses the first entry in each recorded objective history that meets the same target. Missing points denote a target that was not reached in the history or has no finite theoretical count.
 
 The algorithm demonstrates efficient performance for small-scale optimization problems:
 
