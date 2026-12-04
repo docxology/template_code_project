@@ -881,7 +881,7 @@ cases where runs hit <span class="math inline">\(N_{\max} =
 1000\)</span> before meeting the gradient tolerance. On the architecture
 side, we demonstrate a zero-mock test suite on project <code>src/</code>
 (see <a
-href="https://github.com/docxology/template/blob/main/projects/templates/template_code_project/tests/test_optimizer.py">test_optimizer.py</a>),
+href="../../tests/core/test_optimizer.py">test_optimizer.py</a>),
 automated six-figure analysis, and reproducibility metadata
 (configuration hash, artifact counts) injected into sec. <a
 href="#sec:reproducibility">7</a>.</p>
@@ -1178,13 +1178,13 @@ testing policy, evaluated actively by executing
 during the infrastructure build phase.</p>
 <ol type="1">
 <li><strong>Project tests</strong>: <a
-href="../tests/test_optimizer.py"><code>projects/templates/template_code_project/tests/test_optimizer.py</code></a>
+href="../../tests/core/test_optimizer.py"><code>tests/core/test_optimizer.py</code></a>
 exercises <code>src/optimizer.py</code> (typical, edge, boundary, and
 pathological inputs including NaN/Inf and zero gradients) and, when
 infrastructure imports succeed, call into
 <code>optimization_analysis.py</code> helpers—without mocks. Suite size:
 <a
-href="../../../../docs/_generated/COUNTS.md"><code>docs/_generated/COUNTS.md</code></a>.</li>
+href="https://github.com/docxology/template/blob/main/docs/_generated/COUNTS.md"><code>docs/_generated/COUNTS.md</code></a>.</li>
 <li><strong>Infrastructure validation</strong>: The repository-level
 <code>tests/infra_tests/</code> suite validates shared template modules
 (e.g. pipeline and discovery helpers) independently of this project’s
@@ -2264,7 +2264,7 @@ complexity.</p>
 <h1 data-number="9" id="sec:references"><span
 class="header-section-number">9</span> References</h1>
 <p>Bibliography lives in <a
-href="references.bib"><code>manuscript/references.bib</code></a> and is
+href="../../docs/manuscript/references.bib"><code>manuscript/references.bib</code></a> and is
 read by Pandoc during PDF render. The build pipeline invokes Pandoc with
 <code>--natbib</code>, so every <code>[@key]</code> citation in the
 manuscript is rewritten to the appropriate
