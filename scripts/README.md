@@ -4,12 +4,15 @@
 
 ## Quick Start
 
+Commands below run from the prepared project root; output paths are relative
+to that same root. See the parent README for SDK/environment preparation.
+
 ```bash
 # Run analysis pipeline
 uv run python scripts/optimization_analysis.py
 
 # View generated outputs
-ls -la ../output/
+ls -la output/
 ```
 
 ## Key Features
@@ -24,7 +27,7 @@ ls -la ../output/
 ### Run Analysis
 
 ```bash
-uv run python optimization_analysis.py
+uv run --no-sync --offline python scripts/optimization_analysis.py
 ```
 
 Executes optimization experiments and generates all outputs.
@@ -32,8 +35,8 @@ Executes optimization experiments and generates all outputs.
 ### Check Outputs
 
 ```bash
-ls -la ../output/figures/
-ls -la ../output/data/
+ls -la output/figures/
+ls -la output/data/
 ```
 
 ## Scripts
@@ -51,11 +54,11 @@ ls -la ../output/data/
 
 Full API and smoke-test notes: [`AGENTS.md`](AGENTS.md).
 
-`docs/manuscript/config.yaml` declares the analysis order: optimization,
+`manuscript/config.yaml` declares the analysis order: optimization,
 benchmark, dashboard, API documentation, then manuscript variables.
 Optional connector and provenance stages use the repository's canonical
 orchestrators when explicitly requested; see
-[`pipeline.yaml`](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/infrastructure/core/pipeline/pipeline.yaml).
+[`pipeline.yaml`](../../../../infrastructure/core/pipeline/pipeline.yaml).
 
 ## Architecture
 

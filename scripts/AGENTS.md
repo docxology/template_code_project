@@ -10,12 +10,12 @@ The `scripts/` directory contains **Thin Orchestrators**. In the context of the 
 - **Integration examples**: Demonstrates how to use `src/` modules securely in research workflows.
 - **Automated figure generation**: Scripts generate publication-ready figures via `infrastructure.rendering`.
 - **Data export**: Structured data output for deterministic tracking.
-- **Declared analysis order**: `docs/manuscript/config.yaml` selects optimization,
+- **Declared analysis order**: `manuscript/config.yaml` selects optimization,
   benchmark, dashboard, API documentation, then manuscript variables.
   `z_generate_manuscript_variables.py` consumes the fresh optimization
   artifacts and runs last. Connector and provenance utilities are outside
   this allowlist and require an explicit invocation.
-- **`z_generate_manuscript_variables.py` strict mode**: default invocation calls `generate_variables(..., require_analysis_outputs=True)` and requires `output/data/optimization_results.csv` to match the configured step-size roster and iteration cap. Use `--allow-draft` for early manuscript drafts that intentionally use `"N/A"` fallbacks.
+- **`z_generate_manuscript_variables.py` strict mode**: default invocation calls `generate_variables(..., require_analysis_outputs=True)` and requires `output/data/optimization_results.csv` to match the configured step sizes and iteration cap. Use `--allow-draft` for early manuscript drafts that intentionally use `"N/A"` fallbacks.
 
 ## Directory Structure
 
@@ -49,7 +49,7 @@ Scripts require the project dependencies:
 
 - `numpy` - Numerical computations
 - `matplotlib` - Plotting and visualization
-- `infrastructure` - Template utilities (optional, for figure registration)
+- `infrastructure` - Required SDK utilities, including figure registration
 
 ## Usage Examples
 
@@ -84,6 +84,7 @@ sys.path.insert(0, str(project_root / "src"))
 
 # Import and run analysis
 from optimization_analysis import main
+
 main()
 ```
 
@@ -91,24 +92,24 @@ main()
 
 Scripts use hardcoded parameters for reproducibility:
 
-- **Step sizes**: The compact convergence example reads `experiment.step_sizes` in `docs/manuscript/config.yaml`. The same configuration provides its iteration cap and stability and benchmark grids.
+- **Step sizes**. The compact convergence example reads `experiment.step_sizes` from `manuscript/config.yaml`. The same configuration supplies the iteration cap and the stability and benchmark grids.
 - **Initial point**: `[0.0]` for 1D optimization
 - **Plot settings**: 150 DPI, tight bounding box
 - **Output directories**: `output/figures/`, `output/data/`
 
 ## Testing
 
-Run the script tests from the standalone checkout root after the [quick start](../docs/quickstart.md).
+Scripts are tested through the project test suite:
 
 ```bash
 # Run all project tests (includes script integration tests)
-uv run --locked --extra dev pytest tests/ -v
+uv run pytest ../tests/ -v
 
 # Run specific analysis tests
-uv run --locked --extra dev pytest tests/analysis/test_analysis_integration.py -k "TestStabilityAnalysis or TestPerformanceBenchmarking" -v
+uv run pytest ../tests/analysis/test_analysis_integration.py -k "TestStabilityAnalysis or TestPerformanceBenchmarking" -v
 
 # Auxiliary script smoke (non-gated AESTHETIC scripts)
-uv run --locked --extra dev pytest tests/analysis/test_scripts_smoke.py -v
+uv run pytest ../tests/analysis/test_scripts_smoke.py -v
 ```
 
 **Auxiliary smoke coverage:** [`tests/analysis/test_scripts_smoke.py`](../tests/analysis/test_scripts_smoke.py) subprocess-invokes `generate_api_docs.py` (expects exit 0 and `output/docs/api_reference.md`) and `00_preflight.py` (accepts exit 0 or 1 when the local Puppeteer cache is absent; asserts actionable preflight diagnostics). Neither script is pipeline-required.
@@ -143,7 +144,7 @@ Thin wrapper → [`src/template_code_project/dashboard/dashboard.py`](../src/tem
 
 ### 00_preflight.py
 
-Thin wrapper → [`infrastructure.rendering.preflight`](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/infrastructure/rendering/preflight.py).
+Thin wrapper → [`infrastructure.rendering.preflight`](../../../../infrastructure/rendering/preflight.py).
 
 ### 04_benchmark_stage.py
 
@@ -265,6 +266,7 @@ Add debug output to scripts:
 
 ```python
 import logging
+
 logging.basicConfig(level=logging.DEBUG)
 ```
 

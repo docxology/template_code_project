@@ -4,14 +4,9 @@
 
 **Quick Reference:** [Agent Instructions](agent_instructions.md) | [Architecture](architecture.md) | [Testing](testing_philosophy.md) | [Rendering](rendering_pipeline.md) | [Style](style_guide.md) | [Syntax](syntax_guide.md) | [Index](AGENTS.md)
 
-Start with the [quick start](quickstart.md) for setup, verification, and
-rendering. See the [manuscript index](manuscript/README.md), [standalone
-guide](standalone.md), and [project backlog](TODO.md) for source, reuse,
-and maintenance.
-
 ## Purpose
 
-The `docs/` directory groups setup, project rules, manuscript instructions, and publication evidence. The [agent index](AGENTS.md) records the rules for this checkout.
+The `docs/` directory contains the behavioral and architectural rules that govern modifications to the `template_code_project` exemplar. Every document here is a hard constraint — not a suggestion. The authoritative file index (including this `README.md` and `AGENTS.md`) lives in [`AGENTS.md`](AGENTS.md).
 
 ## Contents
 
@@ -19,13 +14,12 @@ The `docs/` directory groups setup, project rules, manuscript instructions, and 
 |---|---|---|
 | [`agent_instructions.md`](agent_instructions.md) | 7 hard rules for AI agents; verification checklist | AI agents, all developers |
 | [`architecture.md`](architecture.md) | Layer table, dependency direction, forbidden patterns, how-to-add-algorithm | Developers |
-| [`testing_philosophy.md`](testing_philosophy.md) | Zero-mock policy, test-file inventory, coverage mechanics, the gate-vs-exit-code rule (live counts → [`COUNTS.md`](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/_generated/COUNTS.md)) | Developers, testers |
+| [`testing_philosophy.md`](testing_philosophy.md) | Zero-mock policy, test-file inventory, coverage mechanics, the gate-vs-exit-code rule (live counts → [monorepo `COUNTS.md`](https://github.com/docxology/template/blob/main/docs/_generated/COUNTS.md)) | Developers, testers |
 | [`rendering_pipeline.md`](rendering_pipeline.md) | Mermaid/chrome prerequisite; 4-phase manuscript→PDF pipeline; config.yaml controls | Content authors, developers |
 | [`style_guide.md`](style_guide.md) | 7 rules: Zero-Mock, Infrastructure Delegation, Thin Orchestrator, Show-Not-Tell, Explicit Paths, Type Hints, Error Messages | Developers |
 | [`syntax_guide.md`](syntax_guide.md) | Markdown links, LaTeX refs, all `{{VARIABLE}}` tokens, figure label registry | Content authors |
 | [`output_conventions.md`](output_conventions.md) | Output directory layout, what's disposable, regeneration rules | Developers |
 | [`output_inventory.md`](output_inventory.md) | Full pipeline artifact inventory (generator + stage) | Developers |
-| [`publication_consistency_review.md`](publication_consistency_review.md) | Verified reader outputs, layout checks, and the tracked output budget | Authors, maintainers |
 | [`forking_guide.md`](forking_guide.md) | Fork workflow and drift-check guidance | Developers, agents |
 | [`troubleshooting.md`](troubleshooting.md) | Diagnosed failures incl. `mmdc`/Chrome and "PASSED but 0 tests", with fix commands | Developers |
 | [`quickstart.md`](quickstart.md) | Minimal run commands to first deliverable | New users |
@@ -51,20 +45,47 @@ The `docs/` directory groups setup, project rules, manuscript instructions, and 
 
 ## Using this exemplar as a reference for a new project
 
-Use this standalone checkout as a reference for tested research code,
-project-local evidence, and the `docs/manuscript/` layout.
+`template_code_project` is a **canonical, always-present reference** (see the
+root `AGENTS.md`). Other projects and docs are told to default
+their path/layout examples here. Use it two ways:
+
+**1. As a pattern reference (don't copy — read).** When building any
+project, mirror these invariants — they are what the repo's gates enforce:
 
 | Invariant | Where it's taught | How it's enforced |
 |---|---|---|
 | Thin-orchestrator: `scripts/` only I/O + orchestration, logic in `src/`/`infrastructure/` | [`architecture.md`](architecture.md), [`style_guide.md`](style_guide.md) | code review + `src/` infra-import grep |
-| Zero mocks: real data, `tmp_path`, `pytest-httpserver` | [`testing_philosophy.md`](testing_philosophy.md) | The test-source check below |
+| Zero mocks: real data, `tmp_path`, `pytest-httpserver` | [`testing_philosophy.md`](testing_philosophy.md) | `scripts/audit/verify_no_mocks.py` |
 | ≥90% project coverage on `src/` | [`testing_philosophy.md`](testing_philosophy.md) | `--cov-fail-under=90` (canonical command below) |
-| `docs/manuscript/config.yaml` is the single source of run policy | [`rendering_pipeline.md`](rendering_pipeline.md) | rendering infra |
+| `manuscript/config.yaml` is the single source of run policy | [`rendering_pipeline.md`](rendering_pipeline.md) | rendering infra |
 | Deterministic outputs (fixed seeds); everything in `output/` regeneratable | [`output_conventions.md`](output_conventions.md) | reproducibility checks |
 
-Follow the [standalone guide](standalone.md) when adapting this checkout.
-Template documents the bundled-project workflow in its
-[new project guide](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/guides/new-project-setup.md).
+**2. As a fork seed for a new project.** Minimum viable steps:
+
+Run this procedure from the **monorepo root**; the shared copy/pipeline commands
+are not shipped as standalone project entry points.
+
+```bash
+NEW=my_project
+uv run python scripts/audit/copy_exemplar.py \
+  --source templates/template_code_project \
+  --dest "projects/working/$NEW" \
+  --new-name "$NEW"
+cd "projects/working/$NEW"
+# 1. Rewrite src/ with your domain logic (keep the pure-function, infra-free shape)
+# 2. Replace tests/ — real-data tests, no mocks, drive src/ coverage ≥90%
+# 3. Edit manuscript/config.yaml (title, authors, thresholds) — the only policy knob
+# 4. Replace manuscript/*.md with your narrative; keep {{TOKEN}} + figure-label conventions
+# 5. Point scripts/ at your src/ functions (thin orchestrators only)
+# Return to the template repository root for these qualified commands
+cd ../../..
+uv run pytest "projects/working/$NEW/tests/" --cov="projects/working/$NEW/src" --cov-fail-under=90
+uv run python scripts/runner/execute_pipeline.py --project "working/$NEW" --mode core
+```
+
+The copied project remains in the local-only `working/` tree and is selected
+explicitly by `--project "working/$NEW"`; the [monorepo new-project setup guide](https://github.com/docxology/template/blob/main/docs/guides/new-project-setup.md)
+covers the full workflow.
 
 **Prerequisites to know before referencing the render path:** combined-PDF
 rendering of any ```mermaid``` block needs `chrome-headless-shell`
@@ -75,32 +96,31 @@ test gate is the **direct** command below (a green `scripts/pipeline/stage_01_te
 
 **Code vs. prose — pick the right reference.** Use **`template_code_project`**
 when the deliverable is computed (algorithms, figures from data, numerical
-results). Use the sibling **[`template_prose_project`](https://github.com/docxology/template_prose_project)**
+results). Use **[`template_prose_project`](https://github.com/docxology/template/tree/main/projects/templates/template_prose_project/)**
 when the deliverable is editorial (readability/structure/citation review of
 written prose). Both share the identical structural contract above; they
 differ only in what `src/` computes and what the pipeline checks.
 
 ## Verification Commands
 
-Run these commands from the standalone checkout root after the [quick start](quickstart.md).
+These qualified commands run from the **monorepo root**.
 
 ```bash
 # Tests pass + coverage ≥90%
-uv run --locked --extra dev pytest tests/ --cov --cov-config=pyproject.toml --cov-fail-under=90
+uv run pytest projects/templates/template_code_project/tests/ \
+    --cov=projects/templates/template_code_project/src --cov-fail-under=90 -q
 
-# Scan test modules for mocking utilities.
-grep -rEn --include='*.py' 'unittest\.mock|MagicMock|@patch|create_autospec' tests/
+# No mocks in tests/
+grep -r "unittest.mock\|MagicMock\|@patch" projects/templates/template_code_project/tests/ || echo "Clean"
 
-# Check the pure optimizer and invariant modules for direct SDK imports.
-grep -nE '^(from|import) infrastructure' src/template_code_project/core/{optimizer,invariants}.py
+# src/ has no infrastructure imports
+grep -r "from infrastructure\|import infrastructure" projects/templates/template_code_project/src/ || echo "Clean"
 ```
-
-For each grep check, status 1 means no matches and status 2 means a read error.
 
 ## See Also
 
 - [../AGENTS.md](../AGENTS.md) — Full project documentation (API reference, known issues, complete directory map)
 - [../README.md](../README.md) — Project quick start
-- [../manuscript/AGENTS.md](manuscript/AGENTS.md) — Manuscript directory rules and `{{VARIABLE}}` protocol
+- [../manuscript/AGENTS.md](../manuscript/AGENTS.md) — Manuscript directory rules and `{{VARIABLE}}` protocol
 - [output_conventions.md](output_conventions.md) — Output directory structure and regeneration
-- [../../../docs/](https://github.com/docxology/template/tree/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/) — Repository-level documentation hub (measured file/subdirectory counts live in `docs/_generated/COUNTS.md`)
+- [Monorepo docs/](https://github.com/docxology/template/tree/main/docs/) — Repository-level documentation hub (measured file/subdirectory counts live in its generated `COUNTS.md`)

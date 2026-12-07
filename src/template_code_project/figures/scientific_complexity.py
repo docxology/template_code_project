@@ -2,20 +2,17 @@
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 from typing import Any
 
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.axes import Axes
-from matplotlib.ticker import MaxNLocator
 
 from ..core.experiment_config import ExperimentConfig
 from ..core._runtime import save_analysis_figure
 from ..core.optimizer import quadratic_optimum
 from .viz_config import VIZ_CONFIG, agency_category
-from ._common import experiment_config, get_logger, project_root
+from ..core._runtime import experiment_config, get_logger, project_root
 
 
 # ---------------------------------------------------------------------------
@@ -100,8 +97,6 @@ BACKEND_PROFILES: tuple[BackendProfile, ...] = (
 # Pure analysis functions
 # ---------------------------------------------------------------------------
 
-_OBJECTIVE_GAP_FRACTION = 1.0 / math.e
-
 
 def compute_contraction_factor(alpha: float, hessian_scale: float = 1.0) -> float:
     """Compute the per-step contraction factor ρ = |1 − α · L|.
@@ -120,74 +115,23 @@ def compute_contraction_factor(alpha: float, hessian_scale: float = 1.0) -> floa
 
 
 def compute_theoretical_complexity(alpha: float, hessian_scale: float = 1.0) -> float:
-    """Count updates needed to reduce the initial objective gap to 1/e.
+    """Estimate iteration count to reduce error by 1/e from the linear rate bound.
 
-    For ``H = L·I`` and a nonoptimal start, the gap after ``k`` updates
-    is its initial value times ``ρ**(2*k)``, with ``ρ = |1 − α·L|``.
+    Uses the closed-form bound ``O(1 / (2α·L·(1 − α·L)))`` valid when
+    ``0 < α < 2/L``.
 
     Args:
         alpha: Step size α > 0.
-        hessian_scale: Scalar Hessian factor L > 0.
+        hessian_scale: Lipschitz constant L > 0.
 
     Returns:
-        Smallest update count as a float, or ``inf`` when the gap cannot shrink.
+        Estimated iteration count (float), or ``inf`` when α is outside the
+        stable regime ``(0, 2/L)``.
     """
     rho = compute_contraction_factor(alpha, hessian_scale)
-    if rho == 0.0:
-        return 1.0
-    if rho < 1.0:
-        return float(math.ceil(math.log(_OBJECTIVE_GAP_FRACTION) / (2.0 * math.log(rho))))
-    return math.inf
-
-
-def _plot_objective_gap_updates(
-    axis: Axes,
-    step_sizes: list[float],
-    results: dict[float, Any],
-    optimum: float,
-    theoretical_updates: list[float],
-    hessian_scale: float,
-) -> None:
-    observed_updates = []
-    for alpha in step_sizes:
-        history = getattr(results[alpha], "objective_history", None)
-        if history is not None and len(history) > 0:
-            threshold = abs(history[0] - optimum) * _OBJECTIVE_GAP_FRACTION
-            first_update = next(
-                (index for index, value in enumerate(history) if abs(value - optimum) <= threshold),
-                math.nan,
-            )
-        else:
-            first_update = math.nan
-        observed_updates.append(first_update)
-
-    axis.plot(
-        step_sizes,
-        observed_updates,
-        color=VIZ_CONFIG["colors"]["primary"],
-        linewidth=2.5,
-        marker="o",
-        markersize=10,
-        markerfacecolor="white",
-        markeredgewidth=2,
-        label="Observed",
-    )
-    axis.plot(
-        step_sizes,
-        theoretical_updates,
-        color=VIZ_CONFIG["colors"]["secondary"],
-        linestyle="--",
-        linewidth=2,
-        marker="^",
-        markersize=7,
-        label=f"Theory (H = {hessian_scale:g}I)",
-    )
-    axis.set_xlabel("Step Size (α)", fontsize=11, fontweight="medium")
-    axis.set_ylabel("Updates to Target", fontsize=11, fontweight="medium")
-    axis.set_title("Objective Gap Target: Δf ≤ Δf₀/e", fontsize=12, fontweight="bold")
-    axis.yaxis.set_major_locator(MaxNLocator(integer=True))
-    axis.legend(loc="upper right", framealpha=0.95, fontsize=9)
-    axis.grid(True, alpha=0.3)
+    if 0.0 < rho < 1.0:
+        return 1.0 / (2.0 * alpha * hessian_scale * (1.0 - rho))
+    return float("inf")
 
 
 def compute_complexity_profile(
@@ -461,9 +405,34 @@ def generate_complexity_visualization(
         )
 
     # ------------------------------------------------------------------
-    # Panel 3 — Observed and theoretical updates to the same objective-gap target
+    # Panel 3 — Theoretical vs empirical complexity (log scale)
     # ------------------------------------------------------------------
-    _plot_objective_gap_updates(ax3, step_sizes, results, f_star, theoretical_complexity, primary_profile.hessian_scale)
+    ax3.semilogy(
+        step_sizes,
+        iterations,
+        color=bar_color,
+        linewidth=2.5,
+        marker="o",
+        markersize=10,
+        markerfacecolor="white",
+        markeredgewidth=2,
+        label="Empirical",
+    )
+    ax3.semilogy(
+        step_sizes,
+        theoretical_complexity,
+        color=theory_color,
+        linestyle="--",
+        linewidth=2,
+        marker="^",
+        markersize=8,
+        label="Theoretical 1/(2α·L·(1−αL))",
+    )
+    ax3.set_xlabel("Step Size (α)", fontsize=11, fontweight="medium")
+    ax3.set_ylabel("Iterations (log)", fontsize=11, fontweight="medium")
+    ax3.set_title("Theoretical vs Empirical Complexity", fontsize=12, fontweight="bold")
+    ax3.legend(loc="upper right", framealpha=0.95, fontsize=9)
+    ax3.grid(True, alpha=0.3)
 
     # ------------------------------------------------------------------
     # Panel 4 — Contraction factor per step size
@@ -587,14 +556,12 @@ def generate_complexity_visualization(
     # Save
     # ------------------------------------------------------------------
     plt.tight_layout()
-    output_dir = project_root() / "output" / "figures"
+    output_dir = project_root("src.figures") / "output" / "figures"
     output_dir.mkdir(parents=True, exist_ok=True)
     plot_path = output_dir / "algorithm_complexity.png"
     dpi = VIZ_CONFIG["figure"]["dpi"]
-    if not save_analysis_figure(project_root(), plot_path, fig, dpi=dpi):
-        plt.savefig(
-            plot_path, dpi=dpi, bbox_inches="tight", facecolor="white", edgecolor="none"
-        )
+    if not save_analysis_figure(project_root("src.figures"), plot_path, fig, dpi=dpi):
+        plt.savefig(plot_path, dpi=dpi, bbox_inches="tight", facecolor="white", edgecolor="none")
     plt.close()
 
     logger.info("Saved algorithm complexity visualization to: %s", plot_path)

@@ -13,11 +13,18 @@ description = "Fully-tested codebase with numerical optimization and analysis"
 authors = [
     {name = "Daniel Ari Friedman", email = "daniel@activeinference.institute"}
 ]
-requires-python = ">=3.12"
+requires-python = ">=3.14"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
 dependencies = [
+    "research-project-template==5.2.0",
     "numpy>=1.24.0",
     "matplotlib>=3.7.0",
-    "pillow>=12.3.0",
+    # 13.0.0 is the first Pillow release with no open advisory: 12.3.0 carries 130 critical and 598 high alerts in this repository. Do not lower this floor.
+    "pillow>=13.0.0",
     "pyyaml>=6.0",
     "defusedxml>=0.7.1",
 ]
@@ -29,27 +36,6 @@ dev = [
     "pygments>=2.20.0",
 ]
 
-[tool.setuptools]
-package-dir = {"" = "src"}
-# Retain importable legacy modules, including the documented optimizer and config paths.
-py-modules = [
-    "__init__",
-    "_runtime",
-    "documentation",
-    "experiment_config",
-    "invariants",
-    "manuscript_variables",
-    "optimizer",
-    "project_paths",
-    "sweeps",
-    "viz_config",
-]
-
-[tool.setuptools.packages.find]
-where = ["src"]
-# These package-context implementations go in the wheel only under the project namespace.
-include = ["template_code_project", "template_code_project.*"]
-
 [tool.pytest.ini_options]
 # RASP Strict Assertion: Tests must be clearly separated and structurally identifiable
 pythonpath = [".", "src"]
@@ -60,6 +46,15 @@ python_functions = ["test_*"]
 addopts = "-v --tb=short --strict-markers"
 markers = [
     "slow: subprocess and full-pipeline integration checks kept for release profiles",
+    "requires_ollama: requires a live Ollama server and model; excluded by default and explicitly opt in with -m requires_ollama. See docs/development/optional-dependencies.md",
+    "requires_docker: requires an explicitly prepared Docker daemon; excluded by default",
+    "network: requires explicitly enabled live network access; provider eligibility and credentials must be verified before execution",
+    "bench: performance benchmark tests",
+    "benchmark: opt-in benchmark tests, including pytest-benchmark settings",
+    "performance: opt-in performance suite alias; excluded by default",
+    "long_running: heavy end-to-end test families; excluded by quick and release profiles",
+    "private_project: tests for private sidecar project tooling",
+    "external_fixture: tests requiring downloaded external fixture trees",
 ]
 
 [tool.coverage.run]
@@ -90,6 +85,9 @@ exclude_lines = [
 
 # Compatibility contract for this independent exemplar release.
 [tool.template]
-platform_version = "4.0.1"
-tested_python_versions = ["3.12", "3.13", "3.14"]
+platform_version = "5.2.0"
+tested_python_versions = ["3.14", "3.15"]
 required_unpaid_capabilities = ["local-review", "translation"]
+
+[tool.uv.sources]
+research-project-template = { path = "../../..", editable = true }

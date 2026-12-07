@@ -13,8 +13,6 @@ This section records the configuration, generated artifacts, and numerical check
 
 The configuration hash identifies the YAML read by manuscript hydration. Re-run `scripts/optimization_analysis.py` before hydrating after an experiment change. Strict hydration checks that the CSV follows the configured step-size order and iteration cap.
 
-The [archived six-step protocol and source](https://github.com/docxology/template_code_project/tree/ab02478eceb29032244af0974c58b63ed4ae06c8) preserve the original wider grids and larger caps. Use that exact revision in a separate checkout when reproducing its results.
-
 ## Generated Artifact Registry
 
 The analysis pipeline produced the following artifacts, each validated by `infrastructure.validation.output.validator`:
@@ -52,7 +50,7 @@ This exemplar also demonstrates `infrastructure.benchmark`. The thin orchestrato
 
 The manuscript uses generated variables for measured outcomes. The formulas and methods come from the authored source.
 
-- **Configuration variables**: Drawn from `docs/manuscript/config.yaml` (`experiment:` section)
+- **Configuration variables**: Drawn from `manuscript/config.yaml` (`experiment:` section)
 - **Result variables**: Computed from `output/data/optimization_results.csv`
 - **Stability variables**: Extracted from `output/reports/stability_analysis.json`
 - **Provenance variables**: Generated at substitution time (timestamps, hashes, versions)

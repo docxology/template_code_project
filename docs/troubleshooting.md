@@ -1,26 +1,27 @@
 # Troubleshooting
 
-Use the [quick start](quickstart.md#render-and-validate) to prepare the pinned Template checkout
-and register the standalone project before trying these fixes. In the commands below,
-`$render_project` points to the registered checkout of the committed source you are troubleshooting.
+Symptom-driven recipes for the most common breakage modes when running this project.
 
 ## Literal `{{TOKEN_NAME}}` appears in the rendered PDF
 
-**Cause.** A placeholder in `docs/manuscript/*.md` was not substituted because
+**Cause.** A placeholder in `manuscript/*.md` was not substituted because
 `scripts/z_generate_manuscript_variables.py` was not (re)run after the
 analysis stage, or the token is not defined in `src/template_code_project/core/manuscript_variables.py::generate_variables()`.
 
 **Fix.**
 
-1. Run hydration in the registered checkout.
+1. Run the variable-hydration stage:
    ```bash
-   (cd "$render_project" && "$template_root/.venv/bin/python" scripts/z_generate_manuscript_variables.py)
+   uv run python projects/templates/template_code_project/scripts/z_generate_manuscript_variables.py
    ```
-2. Inspect the resolved values.
+2. Inspect the resolved values:
    ```bash
-   jq . "$render_project/output/data/manuscript_variables.json"
+   cat projects/templates/template_code_project/output/data/manuscript_variables.json | jq .
    ```
-3. [Render and validate](quickstart.md#render-and-validate) with the pinned Template checkout.
+3. Re-render:
+   ```bash
+   uv run python scripts/pipeline/stage_03_render.py --project templates/template_code_project
+   ```
 4. If the token is still literal, add it to `generate_variables()` in
    `src/template_code_project/core/manuscript_variables.py`.
 
@@ -32,36 +33,34 @@ analysis stage, or the token is not defined in `src/template_code_project/core/m
 
 1. Run analysis first:
    ```bash
-   uv run python scripts/optimization_analysis.py
+   uv run python projects/templates/template_code_project/scripts/optimization_analysis.py
    ```
 2. Re-run variable hydration:
    ```bash
-   uv run python scripts/z_generate_manuscript_variables.py
+   uv run python projects/templates/template_code_project/scripts/z_generate_manuscript_variables.py
    ```
 3. For intentional early drafts only (tokens may fall back to `"N/A"`):
    ```bash
-   uv run python scripts/z_generate_manuscript_variables.py --allow-draft
+   uv run python projects/templates/template_code_project/scripts/z_generate_manuscript_variables.py --allow-draft
    ```
 
-## Edited `docs/manuscript/config.yaml` but the figures or PDF didn't change
+## Edited `manuscript/config.yaml` but the figures or PDF didn't change
 
-**Cause.** Stage 03 reads the registered source and existing analysis results.
-A change to the experiment config requires updated analysis.
+**Cause.** Stages 4-5 (analysis → render) were skipped or only the render
+stage ran (it does not re-execute `optimization_analysis.py`).
 
-**Fix.** Register the updated committed source using the [quick start](quickstart.md#render-and-validate).
-Generate the evidence in that project, then render and validate it from the pinned Template checkout.
+**Fix.** Run the analysis stage first, then variables, then render:
 
 ```bash
-(
-  cd "$render_project" &&
-  "$template_root/.venv/bin/python" scripts/optimization_analysis.py &&
-  "$template_root/.venv/bin/python" scripts/z_generate_manuscript_variables.py
-)
-(
-  cd "$template_root" &&
-  uv run --no-sync python scripts/pipeline/stage_03_render.py --project working/template_code_project &&
-  uv run --no-sync python scripts/pipeline/stage_04_validate.py --project working/template_code_project
-)
+uv run python projects/templates/template_code_project/scripts/optimization_analysis.py
+uv run python projects/templates/template_code_project/scripts/z_generate_manuscript_variables.py
+uv run python scripts/pipeline/stage_03_render.py --project templates/template_code_project
+```
+
+Or just re-run the full pipeline:
+
+```bash
+uv run python scripts/runner/execute_pipeline.py --project templates/template_code_project --mode core
 ```
 
 ## `Figure ???` in the rendered PDF
@@ -72,10 +71,10 @@ before compilation.
 
 **Fix.**
 
-1. Verify `docs/manuscript/03_results.md` contains the image with the
+1. Verify `manuscript/03_results.md` contains the image with the
    correct anchor:
    ```markdown
-   ![Caption.](../../output/figures/convergence_plot.png){#fig:convergence}
+   ![Caption.](../output/figures/convergence_plot.png){#fig:convergence}
    ```
 2. Verify the prose reference uses the same label:
    ```markdown
@@ -93,9 +92,9 @@ before compilation.
 1. Look at the LaTeX log for the exact line:
    ```bash
    grep -nE "Citation|undefined|Error" \
-     output/pdf/_combined_manuscript.log
+     projects/templates/template_code_project/output/pdf/_combined_manuscript.log
    ```
-2. Check the entry exists in `docs/manuscript/references.bib` and is well-formed.
+2. Check the entry exists in `manuscript/references.bib` and is well-formed.
 3. Ensure all required BibTeX fields are present (`author`, `title`,
    `year`, plus type-specific fields).
 
@@ -105,21 +104,23 @@ before compilation.
 
 1. Re-run with the full traceback visible:
    ```bash
-   uv run python scripts/optimization_analysis.py 2>&1 | tee /tmp/analysis.log
+   uv run python projects/templates/template_code_project/scripts/optimization_analysis.py 2>&1 | tee /tmp/analysis.log
    ```
 2. Check the output directory exists and is writable.
-3. Validate `docs/manuscript/config.yaml`:
+3. Validate `manuscript/config.yaml`:
    ```bash
-   uv run python -c "import yaml; yaml.safe_load(open('docs/manuscript/config.yaml'))"
+   uv run python -c "import yaml; yaml.safe_load(open('projects/templates/template_code_project/manuscript/config.yaml'))"
    ```
 
 ## `uv` command not found
 
-**Fix.** Follow the [checksum-verified uv installation instructions](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/operational/build/dependency-management.md#installing-uv) for macOS or Linux.
-
-On macOS, you can also use Homebrew.
+**Fix.** Install `uv` via the canonical installer (the repo invariant — see root `AGENTS.md` — is `uv`-only; never bootstrap `uv` through `pip`):
 
 ```bash
+# macOS / Linux
+Follow the [checksum-verified uv installation instructions](../../../../docs/operational/build/dependency-management.md#installing-uv).
+
+# Homebrew (macOS)
 brew install uv
 ```
 
@@ -129,9 +130,11 @@ Make sure `~/.local/bin` (or the install location) is on your `PATH`.
 
 **Fix.**
 
-1. Find which lines are uncovered from the standalone checkout root.
+1. Find which lines are uncovered:
    ```bash
-   uv run --locked --extra dev pytest tests/ --cov --cov-config=pyproject.toml --cov-report=term-missing -v
+   uv run pytest projects/templates/template_code_project/tests/ \
+       --cov=projects/templates/template_code_project/src \
+       --cov-report=term-missing -v
    ```
 2. Add tests covering the missing branches.
 3. Re-run until coverage ≥ 90% and all tests pass.
@@ -143,7 +146,7 @@ Make sure `~/.local/bin` (or the install location) is on your `PATH`.
 **Fix.** Run from the repository root and let the workspace handle paths:
 
 ```bash
-uv run python scripts/optimization_analysis.py
+uv run python projects/templates/template_code_project/scripts/optimization_analysis.py
 ```
 
 ## Sluggish test execution
@@ -151,19 +154,19 @@ uv run python scripts/optimization_analysis.py
 **Cause.** Performance benchmarks use real timing with multiple
 repetitions; on a slow machine they can dominate the suite.
 
-**Fix.** From the standalone checkout root, skip them for fast iteration.
+**Fix.** Skip them for fast iteration:
 
 ```bash
-uv run --locked --extra dev pytest tests/ -k "not Performance"
+uv run pytest projects/templates/template_code_project/tests/ -k "not Performance"
 ```
 
-For a parallel run, include pytest-xdist.
+Or run the suite in parallel:
 
 ```bash
-uv run --locked --extra dev --with pytest-xdist pytest tests/ -n auto
+uv run pytest projects/templates/template_code_project/tests/ -n auto
 ```
 
-## YAML parse error in `docs/manuscript/config.yaml`
+## YAML parse error in `manuscript/config.yaml`
 
 **Common mistakes.**
 
@@ -174,7 +177,7 @@ uv run --locked --extra dev --with pytest-xdist pytest tests/ -n auto
 **Fix.** Validate the file before running:
 
 ```bash
-uv run python -c "import yaml; yaml.safe_load(open('docs/manuscript/config.yaml'))"
+uv run python -c "import yaml; yaml.safe_load(open('projects/templates/template_code_project/manuscript/config.yaml'))"
 ```
 
 ## PDF Rendering fails: `mmdc` could not find Chrome
@@ -202,7 +205,7 @@ asymmetry is the tell.
 npx --yes puppeteer browsers install chrome-headless-shell@131.0.6778.204
 # or the line mmdc/puppeteer resolves by default:
 npx --yes puppeteer browsers install chrome-headless-shell
-(cd "$template_root" && uv run --no-sync python scripts/pipeline/stage_03_render.py --project working/template_code_project)
+uv run python scripts/pipeline/stage_03_render.py --project templates/template_code_project   # re-verify
 ```
 
 Environment provisioning, not a manuscript defect — CI provisions it; a
@@ -218,24 +221,29 @@ coverage shown in the repo canonical facts.
 
 **Cause:** the aggregate runner resolves the interpreter from
 `projects/templates/template_code_project/.venv`. A `.venv` made by `uv venv` without
-`uv sync --extra dev` lacks `pytest`, so pytest collects nothing. **A green exit with
+`uv sync` lacks `pytest`, so pytest collects nothing. **A green exit with
 zero collected tests is not a pass.**
 
 **Fixes:**
 
-1. Run the coverage gate directly from the standalone checkout root.
+1. Run the **canonical per-project gate** directly (authoritative; what CI
+   enforces project-by-project):
    ```bash
-   uv run --locked --extra dev pytest tests/ --cov --cov-config=pyproject.toml --cov-fail-under=90
+   uv run pytest projects/templates/template_code_project/tests/ \
+     --cov=projects/templates/template_code_project/src --cov-fail-under=90
    ```
-2. For the parent Template runner, install the test dependencies in the
-   exemplar directory with `uv sync --extra dev`.
+2. Or `uv sync` so the per-project `.venv` has the test deps.
 3. Always confirm **collected > 0 AND coverage ≥ 90%** — never exit code
    alone. (The runner now falls back to the workspace interpreter and
    hard-fails a 0-collected or below-threshold run.)
 
-In the standalone checkout, coverage paths are relative to the project root
-and come from [`pyproject.toml`](../pyproject.toml). For parent Template
-validation, see the [fork guide](standalone.md#validation-commands).
+**Coverage-config note:** the project's `pyproject.toml` `[tool.coverage]`
+`source`/`omit` are *project-relative* and do not resolve when pytest runs
+from the repo root; the canonical command and the runner both measure
+against the **repo-root** `pyproject.toml` config — that is the number the
+90% gate enforces (missing-cells coverage below the floor fails pytest itself via `--cov-fail-under`, it never warns) (≈99% for this exemplar; `src/template_code_project/analysis/` and
+Dropping below it fails the gate outright; deliberate omissions are recorded in the repo-root coverage configuration.
+`src/template_code_project/dashboard/dashboard.py` are intentionally omitted there).
 
 ## See also
 

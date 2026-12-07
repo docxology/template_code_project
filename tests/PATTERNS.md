@@ -16,8 +16,8 @@ Every test must exercise real algorithms with real data.
 
 For **`src/template_code_project/analysis/`**, **`src/template_code_project/dashboard/dashboard.py`**, **`src/template_code_project/figures/`**, and **`src/template_code_project/core/manuscript_variables.py`** only:
 
-- **`pytest.MonkeyPatch`** on module attributes (`project_root`, `verify_output_integrity`, `_get_logger`, etc.) — real functions run; I/O boundaries are redirected, not faked
-- **Subprocess import isolation** — block `infrastructure.*` at import time to exercise fallback paths (see `TestImportFallback` in `test_analysis_coverage.py` and `test_manuscript_variables.py`)
+- **Owned filesystem and environment controls** — use project-root contexts, real temporary files, and real permission/path failures; do not substitute dependency functions.
+- **Real subprocess import isolation** — execute the actual SDK adapter with `-I -S`, without site packages, and require a missing-SDK failure (see `TestRequiredSdk` in `test_analysis_coverage.py`). Do not replace the import hook.
 
 Canonical orchestration-branch examples: [`test_analysis_coverage.py`](analysis/test_analysis_coverage.py), [`test_dashboard_config.py`](dashboard/test_dashboard_config.py).
 
@@ -31,6 +31,7 @@ Pure-math modules (`core/optimizer.py`, `core/invariants.py`, `core/experiment_c
 # conftest.py
 import pytest
 import numpy as np
+
 
 @pytest.fixture
 def simple_problem():
@@ -49,8 +50,8 @@ def simple_problem():
 
 ```python
 # Standard tolerances for floating-point comparisons
-ATOL = 1e-4   # Absolute tolerance
-RTOL = 1e-6   # Relative tolerance
+ATOL = 1e-4  # Absolute tolerance
+RTOL = 1e-6  # Relative tolerance
 
 # Use in assertions
 np.testing.assert_allclose(result.solution, expected, atol=ATOL)
@@ -87,12 +88,15 @@ class TestQuadraticFunction:
 ## Parametrize Usage
 
 ```python
-@pytest.mark.parametrize("step_size,expected_converged", [
-    (0.01, True),
-    (0.1,  True),
-    (1.0,  True),   # |1 - 1.0| = 0.0 → single-step convergence for unit Hessian
-    (2.5,  False),  # |1 - 2.5| = 1.5 > 1 → diverges for unit Hessian
-])
+@pytest.mark.parametrize(
+    "step_size,expected_converged",
+    [
+        (0.01, True),
+        (0.1, True),
+        (1.0, True),  # |1 - 1.0| = 0.0 → single-step convergence for unit Hessian
+        (2.5, False),  # |1 - 2.5| = 1.5 > 1 → diverges for unit Hessian
+    ],
+)
 def test_convergence_by_step_size(self, step_size, expected_converged):
     """Test convergence across different step sizes.
 
@@ -100,9 +104,7 @@ def test_convergence_by_step_size(self, step_size, expected_converged):
     contraction factor is |1 - α|. Stability requires |1 - α| < 1, i.e.
     0 < α < 2. Step sizes ≥ 2 cause divergence.
     """
-    obj_func, grad_func = make_quadratic_problem(
-        np.array([[1.0]]), np.array([1.0])
-    )
+    obj_func, grad_func = make_quadratic_problem(np.array([[1.0]]), np.array([1.0]))
     result = gradient_descent(
         initial_point=np.array([0.5]),
         objective_func=obj_func,
@@ -133,17 +135,20 @@ def test_dimension_mismatch_A(self):
 
 ## Coverage Verification
 
-Run these commands from the standalone checkout root after the [quick start](../docs/quickstart.md).
-
 ```bash
 # Run with coverage (gate is 90% enforced by pyproject.toml)
-uv run --locked --extra dev pytest tests/ --cov --cov-config=pyproject.toml --cov-fail-under=90 --cov-report=term-missing
+uv run pytest projects/templates/template_code_project/tests/ \
+    --cov=projects/templates/template_code_project/src \
+    --cov-report=term-missing \
+    --cov-fail-under=90
 
 # Generate HTML report
-uv run --locked --extra dev pytest tests/ --cov --cov-config=pyproject.toml --cov-report=html
+uv run pytest projects/templates/template_code_project/tests/ \
+    --cov=projects/templates/template_code_project/src \
+    --cov-report=html
 ```
 
-The `pyproject.toml` enforces `fail_under = 90` as the CI gate. Live achieved coverage is tracked in [`docs/_generated/COUNTS.md`](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/_generated/COUNTS.md). Do not delete tests to make a coverage number work — fix the gap.
+The `pyproject.toml` enforces `fail_under = 90` as the CI gate. Live achieved coverage is tracked in [`docs/_generated/COUNTS.md`](../../../../docs/_generated/COUNTS.md). Do not delete tests to make a coverage number work — fix the gap.
 
 ## Determinism
 

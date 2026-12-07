@@ -7,7 +7,6 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from matplotlib.figure import Figure
 from template_code_project.core.experiment_config import ExperimentConfig, load_experiment_config
 from template_code_project.figures import (
     generate_benchmark_visualization,
@@ -17,12 +16,7 @@ from template_code_project.figures import (
     generate_stability_visualization,
     generate_step_size_sensitivity_plot,
 )
-from template_code_project.core.optimizer import (
-    OptimizationResult,
-    gradient_descent,
-    make_quadratic_problem,
-    quadratic_optimum,
-)
+from template_code_project.core.optimizer import OptimizationResult, quadratic_optimum
 from template_code_project.core.project_paths import project_root_context
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -130,47 +124,6 @@ class TestFiguresOrchestration:
 
 class TestBackendProfile:
     """Test BackendProfile pure analysis methods (covers uncovered complexity lines)."""
-
-    @pytest.mark.parametrize(
-        ("alpha", "hessian_scale", "expected"),
-        [
-            (0.25, 1.0, 2),
-            (1.0, 1.0, 1),
-            (1.5, 1.0, 1),
-            (1.9, 1.0, 5),
-            (2.0, 1.0, np.inf),
-            (2.5, 1.0, np.inf),
-            (0.75, 2.0, 1),
-        ],
-    )
-    def test_objective_gap_iteration_bound_matches_the_trajectory(self, alpha, hessian_scale, expected):
-        from src.figures.scientific_complexity import compute_theoretical_complexity as legacy_complexity
-        from template_code_project.figures.scientific_complexity import (
-            _plot_objective_gap_updates,
-            compute_theoretical_complexity,
-        )
-
-        hessian = hessian_scale * np.eye(2)
-        linear_term = np.ones(2)
-        objective, gradient = make_quadratic_problem(hessian, linear_term)
-        result = gradient_descent(np.zeros(2), objective, gradient, step_size=alpha, max_iterations=30)
-        _, optimum = quadratic_optimum(hessian, linear_term)
-        history = result.objective_history
-        assert history is not None
-        threshold = abs(history[0] - optimum) / np.e
-        first_update = next(
-            (index for index, value in enumerate(history) if abs(value - optimum) <= threshold),
-            np.inf,
-        )
-        assert first_update == expected
-        assert compute_theoretical_complexity(alpha, hessian_scale) == expected
-        assert legacy_complexity(alpha, hessian_scale) == expected
-
-        axis = Figure().subplots()
-        _plot_objective_gap_updates(axis, [alpha], {alpha: result}, optimum, [expected], hessian_scale)
-        observed, theoretical = axis.lines
-        np.testing.assert_array_equal(observed.get_ydata(), [np.nan if np.isinf(expected) else expected])
-        np.testing.assert_array_equal(theoretical.get_ydata(), [expected])
 
     def test_effective_max_stable_alpha_uses_explicit_value(self):
         """Line 53: explicit max_stable_alpha overrides the 2/L formula."""
