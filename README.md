@@ -1,5 +1,7 @@
 # Code Project — Optimization Research Exemplar
 
+**Publication:** Code Project — Optimization Research Exemplar — Daniel Ari Friedman. Archived on Zenodo: [10.5281/zenodo.20417136](https://doi.org/10.5281/zenodo.20417136) · [Cite this work](CITATION.cff)
+
 Research project demonstrating optimization algorithms with automated figure generation and publication-quality output. Exemplar roster: [`projects/AGENTS.md`](https://github.com/docxology/template/blob/main/projects/AGENTS.md#permanent-canonical-exemplars).
 
 ## When to use this template
