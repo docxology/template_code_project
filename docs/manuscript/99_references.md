@@ -1,16 +1,10 @@
 # References {#sec:references}
 
-::: {#refs}
-```{=beamer}
-\item[] See the combined manuscript for the bibliography.
-```
-:::
+Bibliography lives in `manuscript/references.bib` and is read by Pandoc during PDF render. The build pipeline invokes Pandoc with `--natbib`, so every `[@key]` citation in the manuscript is rewritten to the appropriate `\cite{}`/`\citep{}`/`\citet{}` LaTeX command and resolved against the bib file.
 
-```{=latex}
-\ifdefined\bibsection
-\begingroup
-\renewcommand{\bibsection}{}
-\bibliography{references}
-\endgroup
-\fi
+To validate that `references.bib` is syntactically clean and contains the required fields per entry type:
+
+```bash
+uv run python -m infrastructure.reference.citation.cli validate \
+    projects/templates/template_code_project/manuscript/references.bib --strict
 ```

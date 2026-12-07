@@ -6,14 +6,14 @@ This document defines the coding and communication style for the `template_code_
 
 ## 1. Zero-Mock Policy
 
-The most critical style rule is the absolute prohibition of mocking. The following are **forbidden** anywhere inside `tests/`:
+The most critical style rule is the absolute prohibition of mocking. The following are **forbidden** anywhere inside `projects/templates/template_code_project/tests/`:
 
 - `import unittest.mock`
 - `from unittest.mock import MagicMock, patch, create_autospec, Mock, AsyncMock`
 - `@patch(...)` decorators
 - `monkeypatch.setattr(...)` when used to substitute a real function with a fake callable (or fake return values)
 
-**Allowed for orchestration modules only:** `pytest.MonkeyPatch` on module attributes (`project_root`, `INFRASTRUCTURE_AVAILABLE`, I/O boundaries) and subprocess import isolation — real code paths run; see [`../tests/PATTERNS.md`](../tests/PATTERNS.md).
+**Orchestration controls:** use project-root contexts, real temporary files, and isolated subprocesses. Missing required SDK imports must fail; do not replace dependency functions or simulate successful SDK-free execution. See [`../tests/PATTERNS.md`](../tests/PATTERNS.md).
 
 **Why**: `src/template_code_project/core/optimizer.py` contains pure functions. You can always test them with real numpy arrays and real mathematical results. A test that requires a mock is a test for the wrong thing — it tests that one function calls another (call-count assertion), not that the algorithm is correct.
 
@@ -37,7 +37,7 @@ assert abs(result.solution[0] - 2.0) < 1e-4  # x* = A^-1 b = 2.0
 
 **Verify cleanliness**:
 ```bash
-grep -r "unittest.mock\|MagicMock\|@patch" tests/ || echo "Clean"
+grep -r "unittest.mock\|MagicMock\|@patch" projects/templates/template_code_project/tests/ || echo "Clean"
 ```
 
 ---
@@ -52,11 +52,11 @@ Project code must delegate cross-cutting concerns to `infrastructure/`. The dele
 | `scripts/optimization_analysis.py` | `template_code_project.core.optimizer`, `infrastructure.core.logging.utils`, `infrastructure.scientific.*`, `infrastructure.reporting.*`, `infrastructure.validation.*`, `infrastructure.core.progress` | Business logic (math, gradient update rules) |
 | `scripts/generate_api_docs.py` | `template_code_project.core.optimizer`, `infrastructure.core.logging.utils` | Math |
 | `scripts/z_generate_manuscript_variables.py` | `src/manuscript_variables`, `infrastructure.rendering.manuscript_injection` | Business logic; direct infrastructure I/O (delegated via src) |
-| `tests/core/test_optimizer.py` | `template_code_project.core.optimizer`, `scripts/optimization_analysis` (via `INFRASTRUCTURE_AVAILABLE` guard) | `unittest.mock.*`, `infrastructure.*` directly |
+| `tests/core/test_optimizer.py` | `template_code_project.core.optimizer`, `template_code_project.core.invariants` | `unittest.mock.*`, `infrastructure.*` directly |
 
 **Verify `src/` is clean**:
 ```bash
-grep -r "from infrastructure\|import infrastructure" src/ || echo "Clean"
+grep -r "from infrastructure\|import infrastructure" projects/templates/template_code_project/src/ || echo "Clean"
 ```
 
 ---
@@ -104,7 +104,7 @@ The infrastructure handles PDF rendering automatically.
 
 **Correct (concrete, from `01_introduction.md`)**:
 ```markdown
-The test suite in `tests/core/test_optimizer.py` verifies gradient
+The test suite in `projects/templates/template_code_project/tests/core/test_optimizer.py` verifies gradient
 calculations without mocks, using `numpy` arrays with known analytical solutions.
 PDF rendering is handled by `infrastructure/rendering/pdf_renderer.py` via Pandoc and LaTeX.
 ```
@@ -113,8 +113,8 @@ Two additional BAD/GOOD pairs:
 
 | BAD (vague) | GOOD (concrete) |
 |---|---|
-| "The optimizer converges for most step sizes." | "For $\alpha \in \{0.01, 0.1, 0.5, 1.0\}$, `gradient_descent()` in `src/template_code_project/core/optimizer.py` meets the gradient tolerance $\|\nabla f\| < 10^{-8}$ within `max_iterations=1000`." |
-| "We validated numerical stability." | "`check_numerical_stability()` from `infrastructure.scientific.stability` was called with {{CONFIG_NUM_STABILITY_STARTS}} starting points and {{CONFIG_NUM_STABILITY_STEPS}} step sizes, producing {{CONFIG_STABILITY_CELLS}} total evaluations." |
+| "The optimizer converges for most step sizes." | "`optimization_results.csv` records `{{RESULT_CONVERGED_STEP_SIZES}}` as converged at the configured gradient tolerance `{{CONFIG_TOLERANCE}}`." |
+| "We validated numerical stability." | "`stability_error_matrix()` evaluates `{{CONFIG_NUM_STABILITY_STARTS}}` starting points by `{{CONFIG_NUM_STABILITY_STEPS}}` step sizes. The heatmap shows `{{CONFIG_STABILITY_CELLS}}` termination errors." |
 
 ---
 
@@ -126,14 +126,14 @@ When AI agents or humans refer to files in logs, documentation, comments, or imp
 
 | Short Name | Absolute Path (from repo root) |
 |---|---|
-| optimizer | `src/template_code_project/core/optimizer.py` |
-| test suite | `tests/core/test_optimizer.py` |
-| conftest | `tests/conftest.py` |
-| analysis script | `scripts/optimization_analysis.py` |
-| variable hydration (logic) | `src/template_code_project/core/manuscript_variables.py` |
-| variable hydration (runner) | `scripts/z_generate_manuscript_variables.py` |
-| config | `docs/manuscript/config.yaml` |
-| results CSV | `output/data/optimization_results.csv` |
+| optimizer | `projects/templates/template_code_project/src/template_code_project/core/optimizer.py` |
+| test suite | `projects/templates/template_code_project/tests/core/test_optimizer.py` |
+| conftest | `projects/templates/template_code_project/tests/conftest.py` |
+| analysis script | `projects/templates/template_code_project/scripts/optimization_analysis.py` |
+| variable hydration (logic) | `projects/templates/template_code_project/src/template_code_project/core/manuscript_variables.py` |
+| variable hydration (runner) | `projects/templates/template_code_project/scripts/z_generate_manuscript_variables.py` |
+| config | `projects/templates/template_code_project/manuscript/config.yaml` |
+| results CSV | `projects/templates/template_code_project/output/data/optimization_results.csv` |
 | final PDF | `output/templates/template_code_project/template_code_project_combined.pdf` |
 
 **Forbidden (relative / ambiguous)**:
@@ -145,8 +145,8 @@ output/figures/    # Relative to what?
 
 **Correct (absolute from repo root)**:
 ```
-src/template_code_project/core/optimizer.py
-output/figures/convergence_plot.png
+projects/templates/template_code_project/src/template_code_project/core/optimizer.py
+projects/templates/template_code_project/output/figures/convergence_plot.png
 ```
 
 ---

@@ -17,7 +17,7 @@ result = gradient_descent(
     initial_point=np.array([0.0]),
     objective_func=lambda x: quadratic_function(x),
     gradient_func=lambda x: x - 1,  # Gradient of f(x) = 0.5*x^2 - x
-    step_size=0.1
+    step_size=0.1,
 )
 
 logger.info(f"Optimal solution: {result.solution}")
@@ -27,7 +27,7 @@ logger.info(f"Optimal solution: {result.solution}")
 
 - **Gradient descent** optimization algorithm
 - **Quadratic function** evaluation, gradients, and analytical optimum (`quadratic_optimum`)
-- **Shared experiment config** in `experiment_config.py` (single loader for `docs/manuscript/config.yaml`)
+- **Shared experiment config** in `experiment_config.py` (single loader for `manuscript/config.yaml`)
 - **Importable analysis pipeline** in `analysis/`
 - **Matplotlib figures** in `figures/`
 - **Plotly dashboard builder** in `dashboard.py`
@@ -56,17 +56,16 @@ x_star, f_star = quadratic_optimum(cfg.A_array(), cfg.b_array())
 
 ### Run Tests
 
-Run this from the standalone checkout root after the [quick start](../../docs/quickstart.md).
-
 ```bash
-uv run --locked --extra dev pytest tests/ --cov --cov-config=pyproject.toml --cov-fail-under=90
+cd projects/templates/template_code_project
+uv run pytest tests/ --cov=src --cov-fail-under=90
 ```
 
 ## Architecture
 
 ```mermaid
 graph TD
-    YAML[docs/manuscript/config.yaml] --> CFG[experiment_config.py]
+    YAML[manuscript/config.yaml] --> CFG[experiment_config.py]
     CFG --> ANA[analysis/]
     CFG --> FIG[figures/]
     CFG --> DASH[dashboard.py]

@@ -117,9 +117,7 @@ def retain_analysis_metadata(root: Path, observation: dict[str, Any]) -> dict[st
     return returned
 
 
-def save_analysis_figure(
-    root: Path, path: Path, figure: Any, *, dpi: int | None = None
-) -> bool:
+def save_analysis_figure(root: Path, path: Path, figure: Any, *, dpi: int | None = None) -> bool:
     """Capture a managed figure and forward its requested export density."""
     if analysis_metadata_observation(root) is None:
         return False
@@ -129,9 +127,7 @@ def save_analysis_figure(
         save_native_figure(root, path, figure)
     else:
         if "dpi" not in signature(save_native_figure).parameters:
-            raise RuntimeError(
-                "Managed figure capture at a configured DPI requires a DPI-aware Template SDK"
-            )
+            raise RuntimeError("Managed figure capture at a configured DPI requires a DPI-aware Template SDK")
         save_native_figure(root, path, figure, dpi=dpi)
     return True
 

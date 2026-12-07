@@ -27,7 +27,7 @@ Technical guide for `projects/templates/template_code_project/docs/` — the ope
 
 **Read-first protocol**: AI agents must read `agent_instructions.md` before modifying any project file. Skipping this document is the most common source of errors in this project — agents who skip it tend to: introduce mocks (violating Rule 1), write math in `scripts/` (violating Rule 3), or hardcode numbers in manuscript prose (violating Rule 4 of `style_guide.md`). The consequence of any one violation is a CI failure or a misleading exemplar for future users.
 
-**Architecture isolation**: the **mathematical primitives** in `src/` (`core/optimizer.py`, `core/invariants.py`) are pure logic with no `infrastructure.*` imports; the **orchestration modules** (`analysis/`, `figures/`, `dashboard/dashboard.py`, `core/manuscript_variables.py`) live in `src/` for testability but may import `infrastructure.*` behind try/except fallbacks; `scripts/` is glue (no math); `infrastructure/` is operations (cross-cutting). The dependency arrow remains one-directional: `scripts/` → `src/`; `scripts/` → `infrastructure/`; `tests/` → `src/`. Nothing imports upward. The math-primitive purity is the load-bearing claim: `core/optimizer.py` and `core/invariants.py` can be lifted into any Python environment without the pipeline installed.
+**Architecture isolation**: the **mathematical primitives** in `src/` (`core/optimizer.py`, `core/invariants.py`) are pure logic with no `infrastructure.*` imports; the **orchestration modules** (`analysis/`, `figures/`, `dashboard/dashboard.py`, `core/manuscript_variables.py`) live in `src/` for testability but may import `infrastructure.*` through the declared SDK dependency; `scripts/` is glue (no math); `infrastructure/` is operations (cross-cutting). The dependency arrow remains one-directional: `scripts/` → `src/`; `scripts/` → `infrastructure/`; `tests/` → `src/`. Nothing imports upward. The math-primitive purity is the load-bearing claim: `core/optimizer.py` and `core/invariants.py` can be lifted into any Python environment without the pipeline installed.
 
 **Zero-mock enforcement**: No `unittest.mock`, `MagicMock`, `@patch`, or `create_autospec` anywhere in `tests/`. CI enforces this via `scripts/audit/verify_no_mocks.py` before the test stage runs. The enforcement exists because mock tests can pass even when the actual mathematical logic is wrong — they test call signatures, not convergence.
 
@@ -46,23 +46,24 @@ This sequence is intentional. Each document provides context that the next docum
 
 ## Verification Commands
 
-Complete the [standalone quick start](quickstart.md) and run all three commands
-from the checkout root before submitting a change.
+These three commands verify the most critical constraints. Run all three before submitting any change:
 
 ```bash
 # Test suite passes + coverage ≥90%
-uv run --locked --extra dev pytest tests/ --cov --cov-config=pyproject.toml --cov-fail-under=90
+uv run pytest projects/templates/template_code_project/tests/ \
+    --cov=projects/templates/template_code_project/src \
+    --cov-fail-under=90 -q
 
 # No mocks in tests/
 grep -r "unittest.mock\|MagicMock\|@patch\|create_autospec" \
-    tests/ || echo "Clean"
+    projects/templates/template_code_project/tests/ || echo "Clean"
 
 # Mathematical primitives (core/optimizer.py, core/invariants.py) have no infrastructure imports
 # (orchestration modules analysis/ / dashboard/ / core/manuscript_variables.py are allowed
-# to import infrastructure behind try/except fallbacks — see src/AGENTS.md).
+# to import infrastructure through the declared SDK dependency — see src/AGENTS.md).
 grep -nE "^(from|import) infrastructure" \
-    src/template_code_project/core/optimizer.py \
-    src/template_code_project/core/invariants.py \
+    projects/templates/template_code_project/src/template_code_project/core/optimizer.py \
+    projects/templates/template_code_project/src/template_code_project/core/invariants.py \
     || echo "Clean — math primitives are infrastructure-free"
 ```
 
@@ -92,19 +93,19 @@ viable project.
 | `scripts/00_preflight.py` | AESTHETIC | Emits a warning before PDF render; smoke-tested by `tests/analysis/test_scripts_smoke.py`; pipeline still runs without it |
 | `tests/analysis/test_scripts_smoke.py` | AESTHETIC | Subprocess smoke for auxiliary scripts (`generate_api_docs.py`, `00_preflight.py`) |
 | `tests/core/test_documentation.py` | AESTHETIC | Unit tests for `core/documentation.py` API reference helpers |
-| `docs/manuscript/config.yaml` | REQUIRED | Loaded by `infrastructure.rendering.pdf_renderer`; pipeline aborts without it |
-| `docs/manuscript/*.md` | REQUIRED | Pandoc reads token-substituted copies during PDF stage |
-| `docs/manuscript/references.bib` | REQUIRED | Pandoc citeproc reads it during PDF stage |
-| `docs/manuscript/preamble.md` | REQUIRED | Injected at PDF compile; missing → LaTeX errors |
-| `docs/manuscript/SYNTAX.md` | AESTHETIC | Authoring guide for humans; pipeline never reads it |
-| `docs/manuscript/config.yaml.example` | AESTHETIC | Documentation; forkers copy → `config.yaml` |
-| `docs/manuscript/AGENTS.md` | AESTHETIC | Agent guide; pipeline never reads it |
+| `manuscript/config.yaml` | REQUIRED | Loaded by `infrastructure.rendering.pdf_renderer`; pipeline aborts without it |
+| `manuscript/*.md` | REQUIRED | Pandoc reads token-substituted copies during PDF stage |
+| `manuscript/references.bib` | REQUIRED | Pandoc citeproc reads it during PDF stage |
+| `manuscript/preamble.md` | REQUIRED | Injected at PDF compile; missing → LaTeX errors |
+| `manuscript/SYNTAX.md` | AESTHETIC | Authoring guide for humans; pipeline never reads it |
+| `manuscript/config.yaml.example` | AESTHETIC | Documentation; forkers copy → `config.yaml` |
+| `manuscript/AGENTS.md` | AESTHETIC | Agent guide; pipeline never reads it |
 | `docs/*.md` | AESTHETIC | Agent + human documentation; no gate parses these |
 | `src/STYLE.md`, `tests/PATTERNS.md`, `scripts/CONVENTIONS.md` | AESTHETIC | Per-subdir style/test/script conventions |
 | `src/AGENTS.md`, `tests/AGENTS.md`, `scripts/AGENTS.md` | AESTHETIC | Per-subdir agent guides |
 | `docs/output_inventory.md` | AESTHETIC | Producer/consumer graph for `output/`; lives in `docs/` because the repo `.gitignore` excludes `output/` |
 | `pyproject.toml` | REQUIRED | Coverage gate config, pytest options, dependency declarations |
-| `.gitignore` | REQUIRED | Public-repo confidentiality invariant (see root `CLAUDE.md`) |
+| `.gitignore` | REQUIRED | Public-repo confidentiality invariant (see root `AGENTS.md`) |
 | `README.md`, `AGENTS.md` (root) | AESTHETIC (load-bearing for humans/agents) | Read by every newcomer; drift = a confused forker |
 
 "AESTHETIC" does NOT mean "throwaway" — drift in an aesthetic file
@@ -118,5 +119,5 @@ AESTHETIC list as the audit surface that lives outside automated CI.
 - [`../AGENTS.md`](../AGENTS.md) — Project-level documentation (API reference, known issues, full directory map)
 - [`../pyproject.toml`](../pyproject.toml) — Coverage gate settings (`fail_under = 90`, `branch = true`)
 - [`../tests/conftest.py`](../tests/conftest.py) — `sys.path` setup and `MPLBACKEND=Agg`
-- [`../manuscript/AGENTS.md`](manuscript/AGENTS.md) — Manuscript directory: `{{VARIABLE}}` protocol, figure list, workflow
-- [`../../../AGENTS.md`](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/AGENTS.md) — Root template documentation (infrastructure module reference)
+- [`../manuscript/AGENTS.md`](../manuscript/AGENTS.md) — Manuscript directory: `{{VARIABLE}}` protocol, figure list, workflow
+- [`../../../AGENTS.md`](../../../AGENTS.md) — Root template documentation (infrastructure module reference)

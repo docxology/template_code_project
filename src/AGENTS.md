@@ -2,7 +2,7 @@
 
 ## Overview
 
-The `src/` directory contains the importable project logic for the research project. The package lives at `src/template_code_project/`, with the mathematical layer (`core/optimizer.py`, `core/invariants.py`) pure and deterministic; generated-output workflows (`analysis/`, `figures/`, `dashboard/`, `core/manuscript_variables.py`, `core/documentation.py`) live in the package so scripts stay thin CLI wrappers. Experiment parameters are loaded once from `docs/manuscript/config.yaml` → `experiment:` via `core/experiment_config.py` and shared by analysis, figures, dashboard, and manuscript variable generation.
+The `src/` directory contains the importable project logic for the research project. The package lives at `src/template_code_project/`, with the mathematical layer (`core/optimizer.py`, `core/invariants.py`) pure and deterministic; generated-output workflows (`analysis/`, `figures/`, `dashboard/`, `core/manuscript_variables.py`, `core/documentation.py`) live in the package so scripts stay thin CLI wrappers. Experiment parameters are loaded once from `manuscript/config.yaml` → `experiment:` via `core/experiment_config.py` and shared by analysis, figures, dashboard, and manuscript variable generation.
 
 ## Key Concepts
 
@@ -85,24 +85,26 @@ from infrastructure.core.logging.utils import get_logger
 
 logger = get_logger(__name__)
 
+
 # Define test problem
-def objective(x): return (x[0] - 1)**2 + (x[1] - 2)**2
-def gradient(x): return np.array([2*(x[0] - 1), 2*(x[1] - 2)])
+def objective(x):
+    return (x[0] - 1) ** 2 + (x[1] - 2) ** 2
+
+
+def gradient(x):
+    return np.array([2 * (x[0] - 1), 2 * (x[1] - 2)])
+
 
 # Run optimization
 result = gradient_descent(np.array([0.0, 0.0]), objective, gradient)
 
 # Analyze numerical stability
-stability = check_numerical_stability(
-    func=objective,
-    test_inputs=[np.array([0.0, 0.0]), result.solution]
-)
+stability = check_numerical_stability(func=objective, test_inputs=[np.array([0.0, 0.0]), result.solution])
 logger.info(f"Stability score: {stability['overall_stable']}")
 
 # Benchmark performance
 benchmark = benchmark_function(
-    func=lambda x: gradient_descent(x, objective, gradient).iterations,
-    test_inputs=[np.array([0.0, 0.0])]
+    func=lambda x: gradient_descent(x, objective, gradient).iterations, test_inputs=[np.array([0.0, 0.0])]
 )
 logger.info(f"Average iterations: {benchmark['mean_time']:.1f}")
 ```
@@ -129,19 +131,19 @@ else:
 ```python
 from template_code_project.core.optimizer import gradient_descent, quadratic_function, compute_gradient
 
+
 # Define objective function
 def objective(x):
     return quadratic_function(x, A=np.eye(len(x)), b=np.ones(len(x)))
 
+
 def gradient(x):
     return compute_gradient(x, A=np.eye(len(x)), b=np.ones(len(x)))
 
+
 # Run optimization
 result = gradient_descent(
-    initial_point=np.array([0.0, 0.0]),
-    objective_func=objective,
-    gradient_func=gradient,
-    step_size=0.1
+    initial_point=np.array([0.0, 0.0]), objective_func=objective, gradient_func=gradient, step_size=0.1
 )
 
 print(f"Optimal point: {result.solution}")
@@ -153,15 +155,15 @@ print(f"Objective value: {result.objective_value}")
 ```python
 # Define custom objective and gradient
 def custom_objective(x):
-    return (x[0] - 1)**2 + (x[1] - 2)**2
+    return (x[0] - 1) ** 2 + (x[1] - 2) ** 2
+
 
 def custom_gradient(x):
-    return np.array([2*(x[0] - 1), 2*(x[1] - 2)])
+    return np.array([2 * (x[0] - 1), 2 * (x[1] - 2)])
+
 
 result = gradient_descent(
-    initial_point=np.array([5.0, 5.0]),
-    objective_func=custom_objective,
-    gradient_func=custom_gradient
+    initial_point=np.array([5.0, 5.0]), objective_func=custom_objective, gradient_func=custom_gradient
 )
 ```
 
@@ -176,17 +178,15 @@ The optimization algorithms support configuration through function parameters:
 
 ## Testing
 
-Run these commands from the standalone checkout root after the [quick start](../docs/quickstart.md).
-
 ```bash
-# Run the project tests
-uv run --locked --extra dev pytest tests/ -v
+# Run all tests for this module
+uv run pytest ../tests/ -v
 
 # Run specific test classes
-uv run --locked --extra dev pytest tests/ -k "TestQuadraticFunction"
+uv run pytest ../tests/ -k "TestQuadraticFunction"
 
 # Run with coverage
-uv run --locked --extra dev pytest tests/ --cov --cov-config=pyproject.toml --cov-report=html
+uv run pytest ../tests/ --cov=. --cov-report=html
 ```
 
 ## API Reference
@@ -195,7 +195,7 @@ uv run --locked --extra dev pytest tests/ --cov --cov-config=pyproject.toml --co
 
 #### ExperimentConfig (frozen dataclass)
 
-Loaded from `docs/manuscript/config.yaml` → `experiment:` by `load_experiment_config(project_root)`.
+Loaded from `manuscript/config.yaml` → `experiment:` by `load_experiment_config(project_root)`.
 Shared by `analysis/`, `figures/`, `core/sweeps.py`, `dashboard/`, and `core/manuscript_variables.py`.
 
 ### core/sweeps.py
@@ -207,7 +207,7 @@ and `core/invariants.py` — do not duplicate sweep logic elsewhere.
 
 - `viz_config.py` — `VIZ_CONFIG`, `apply_visualization_style`, `agency_category`
 - `figures/convergence.py`, `figures/sensitivity.py`, `figures/scientific.py` (barrel → `scientific_complexity.py`, `scientific_stability.py`)
-- `figures/_common.py` — shim to `core/_runtime.py` for `project_root`, `get_logger`, `experiment_config`, `save_figure_data`
+- `core/_runtime.py` — shared `project_root`, `get_logger`, `experiment_config`, and `save_figure_data` used directly by figure generators
 - `figures/__init__.py` — re-export barrel (`from template_code_project.figures import …`)
 
 ### analysis/ package
@@ -253,7 +253,7 @@ the tracked payload. Orchestration (writing reports/figures) lives in
 
 ```python
 def load_experiment_config(project_root: Path | None = None) -> ExperimentConfig:
-    """Parse ``experiment:`` from ``docs/manuscript/config.yaml`` with typed defaults."""
+    """Parse ``experiment:`` from ``manuscript/config.yaml`` with typed defaults."""
 ```
 
 ### core/manuscript_variables.py
@@ -313,11 +313,7 @@ class OptimizationResult:
 #### quadratic_function (function)
 
 ```python
-def quadratic_function(
-    x: np.ndarray,
-    A: Optional[np.ndarray] = None,
-    b: Optional[np.ndarray] = None
-) -> float:
+def quadratic_function(x: np.ndarray, A: Optional[np.ndarray] = None, b: Optional[np.ndarray] = None) -> float:
     """Evaluate quadratic function f(x) = (1/2) x^T A x - b^T x.
 
     Args:
@@ -336,11 +332,7 @@ def quadratic_function(
 #### compute_gradient (function)
 
 ```python
-def compute_gradient(
-    x: np.ndarray,
-    A: Optional[np.ndarray] = None,
-    b: Optional[np.ndarray] = None
-) -> np.ndarray:
+def compute_gradient(x: np.ndarray, A: Optional[np.ndarray] = None, b: Optional[np.ndarray] = None) -> np.ndarray:
     """Compute gradient of quadratic function.
 
     Args:
@@ -363,7 +355,7 @@ def gradient_descent(
     max_iterations: int = 1000,
     tolerance: float = 1e-6,
     step_size: float = 0.01,
-    verbose: bool = False
+    verbose: bool = False,
 ) -> OptimizationResult:
     """Perform gradient descent optimization.
 

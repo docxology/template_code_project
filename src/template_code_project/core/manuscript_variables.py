@@ -1,7 +1,7 @@
 """Manuscript variable generation for the template_code_project exemplar.
 
 Reads:
-- ``docs/manuscript/config.yaml``          — experiment parameters and paper metadata
+- ``manuscript/config.yaml``          — experiment parameters and paper metadata
 - ``output/data/optimization_results.csv``  — per-step-size convergence data
 - ``output/reports/stability_analysis.json``
 
@@ -18,12 +18,13 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import math
 import os
 import platform
 import stat
 import sys
-from io import StringIO
 from datetime import datetime, timezone
+from io import StringIO
 from pathlib import Path
 from typing import Any
 
@@ -41,14 +42,12 @@ try:
     )
     from .experiment_config import load_experiment_config
     from .optimizer import quadratic_optimum
-    from .project_paths import manuscript_config_path
 except ImportError:  # pragma: no cover — standalone load (no package context)
     from template_code_project.core._runtime import get_logger, project_root, write_analysis_bytes  # type: ignore[no-redef]
     from template_code_project.core._runtime import read_analysis_bytes  # type: ignore[no-redef]
     from template_code_project.core._runtime import analysis_metadata_observation, retain_analysis_metadata  # type: ignore[no-redef]
     from template_code_project.core.experiment_config import load_experiment_config  # type: ignore[no-redef]
     from template_code_project.core.optimizer import quadratic_optimum  # type: ignore[no-redef]
-    from template_code_project.core.project_paths import manuscript_config_path  # type: ignore[no-redef]
 
 logger = get_logger(__name__)
 
@@ -121,20 +120,54 @@ def _build_timestamp(*, observation: dict[str, Any] | None = None) -> str:
 
 
 def _load_config(project_root: Path) -> dict[str, Any]:
-    config_path = manuscript_config_path(project_root)
+    config_path = project_root / "manuscript" / "config.yaml"
     if not config_path.exists():
         logger.warning("Config file not found: %s", config_path)
         return {}
     return yaml.safe_load(read_analysis_bytes(project_root, config_path)) or {}
 
 
-def _load_optimization_results(project_root: Path) -> list[dict[str, str]]:
+class RequiredAnalysisInputUnavailable(FileNotFoundError):
+    """The strict manuscript generator reached its missing or empty analysis input."""
+
+    def __init__(self, path: Path, message: str, *, empty_sha256: str | None = None) -> None:
+        super().__init__(message)
+        self.path = path
+        self.empty_sha256 = empty_sha256
+
+
+_OPTIMIZATION_FIELDS = (
+    "step_size",
+    "solution",
+    "objective_value",
+    "iterations",
+    "converged",
+    "gradient_norm",
+    "termination_reason",
+)
+
+
+def _load_optimization_results(project_root: Path, *, required: bool = False) -> list[dict[str, str]]:
     csv_path = project_root / "output" / "data" / "optimization_results.csv"
-    if not csv_path.exists():
+    unavailable = (
+        f"Analysis outputs required but missing or empty: {csv_path}. "
+        "Run projects/templates/template_code_project/scripts/optimization_analysis.py first."
+    )
+    try:
+        csv_path.stat()
+    except FileNotFoundError as error:
+        if required:
+            raise RequiredAnalysisInputUnavailable(csv_path, unavailable) from error
         logger.warning("Optimization results not found: %s", csv_path)
         return []
-    with StringIO(read_analysis_bytes(project_root, csv_path).decode(), newline=None) as body:
-        return list(csv.DictReader(body))
+    raw = read_analysis_bytes(project_root, csv_path)
+    reader = csv.DictReader(StringIO(raw.decode(), newline=""), strict=required)
+    rows = list(reader)
+    if required and not rows:
+        if tuple(reader.fieldnames or ()) != _OPTIMIZATION_FIELDS:
+            raise ValueError(f"Malformed optimization results CSV header: {csv_path}")
+        raise RequiredAnalysisInputUnavailable(csv_path, unavailable, empty_sha256=hashlib.sha256(raw).hexdigest())
+    return rows
 
 
 def _load_json_report(project_root: Path, name: str) -> dict[str, Any]:
@@ -147,7 +180,7 @@ def _load_json_report(project_root: Path, name: str) -> dict[str, Any]:
 
 
 def _compute_config_hash(project_root: Path) -> str:
-    config_path = manuscript_config_path(project_root)
+    config_path = project_root / "manuscript" / "config.yaml"
     if not config_path.exists():
         return "N/A"
     return hashlib.sha256(read_analysis_bytes(project_root, config_path)).hexdigest()[:16]
@@ -272,15 +305,17 @@ def _parse_solution_vector(value: str) -> list[float]:
     return solution
 
 
-def _format_table_number(value: float, precision: int = 4) -> str:
-    """Keep large divergent values legible in narrow manuscript table cells."""
-    notation = "e" if abs(value) >= 1e6 else "f"
-    return f"{value:.{precision}{notation}}"
+def _format_table_number(value: float, *, precision: int = 4) -> str:
+    """Keep large finite research values readable without changing their data."""
+    return f"{value:.{precision}e}" if math.isfinite(value) and abs(value) >= 1e6 else f"{value:.{precision}f}"
 
 
-def _format_solution_vector(solution: list[float], *, precision: int = 4) -> str:
+def _format_solution_vector(solution: list[float], *, precision: int = 4, compact_large: bool = False) -> str:
     """Format scalar solutions compactly and vector solutions unambiguously."""
-    formatted = [_format_table_number(value, precision) for value in solution]
+    formatted = [
+        _format_table_number(value, precision=precision) if compact_large else f"{value:.{precision}f}"
+        for value in solution
+    ]
     return formatted[0] if len(formatted) == 1 else "[" + ", ".join(formatted) + "]"
 
 
@@ -292,7 +327,7 @@ def _format_solution_vector(solution: list[float], *, precision: int = 4) -> str
 def generate_variables(project_root: Path, *, require_analysis_outputs: bool = False) -> dict[str, str]:
     """Generate all manuscript variables from config and analysis outputs.
 
-    Reads ``docs/manuscript/config.yaml`` and analysis outputs from ``output/``.
+    Reads ``manuscript/config.yaml`` and analysis outputs from ``output/``.
     Returns a flat mapping of UPPERCASE_KEY → string value for ``{{TOKEN}}``
     substitution.  When data files are absent and *require_analysis_outputs*
     is False (draft mode), fallback sentinel values (``"N/A"``) are used so the
@@ -314,22 +349,14 @@ def generate_variables(project_root: Path, *, require_analysis_outputs: bool = F
     """
     config = _load_config(project_root)
     exp_cfg = load_experiment_config(project_root)
-    results = _load_optimization_results(project_root)
-    if require_analysis_outputs and not results:
-        csv_path = project_root / "output" / "data" / "optimization_results.csv"
-        raise FileNotFoundError(
-            f"Analysis outputs required but missing or empty: {csv_path}. "
-            "Run scripts/optimization_analysis.py first."
-        )
+    results = _load_optimization_results(project_root, required=require_analysis_outputs)
     if require_analysis_outputs:
         refresh = "Run scripts/optimization_analysis.py with the current experiment configuration."
         try:
             reported_steps = tuple(float(row["step_size"]) for row in results)
             iterations = tuple(int(row["iterations"]) for row in results)
         except (KeyError, TypeError, ValueError) as exc:
-            raise ValueError(
-                f"Invalid step sizes or iteration counts in optimization_results.csv. {refresh}"
-            ) from exc
+            raise ValueError(f"Invalid step sizes or iteration counts in optimization_results.csv. {refresh}") from exc
         if reported_steps != exp_cfg.step_sizes or any(
             count < 0
             or count > exp_cfg.max_iterations
@@ -402,15 +429,15 @@ def generate_variables(project_root: Path, *, require_analysis_outputs: bool = F
 
         table_rows = []
         for r in results:
-            sol = _format_solution_vector(_parse_solution_vector(r["solution"]))
-            obj = _format_table_number(float(r["objective_value"]))
+            sol = _format_solution_vector(_parse_solution_vector(r["solution"]), compact_large=True)
+            obj = float(r["objective_value"])
             iters = int(r["iterations"])
             conv = "Yes" if r["converged"] == "True" else "No"
             termination_reason = r.get("termination_reason") or ("converged" if conv == "Yes" else "unknown")
             table_rows.append(
                 f"| {float(r['step_size']):.2f}          "
                 f"| {sol:<16} "
-                f"| {obj}          "
+                f"| {_format_table_number(obj)}          "
                 f"| {iters:<10} "
                 f"| {conv:<9} | {termination_reason:<16} |"
             )

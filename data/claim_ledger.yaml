@@ -9,17 +9,17 @@ claims:
   - claim_id: step-size-sensitivity-cap
     kind: number
     value: 80
-    source: docs/manuscript/config.yaml experiment.max_iterations, used by src/template_code_project/core/sweeps.py
+    source: projects/templates/template_code_project/manuscript/config.yaml experiment.max_iterations, used by src/template_code_project/core/sweeps.py
     source_tier: generated_metric
     freshness: active
     artifact_path: output/figures/step_size_sensitivity.png
   - claim_id: solution-relative-error-exponent
     kind: number
     value: -4
-    source: projects/templates/template_code_project/docs/manuscript/03_results.md stated precision threshold
+    source: projects/templates/template_code_project/manuscript/03_results.md stated precision threshold
     source_tier: manuscript_claim
     freshness: active
-    artifact_path: docs/manuscript/03_results.md
+    artifact_path: manuscript/03_results.md
   - claim_id: benchmark-tolerance-exponent
     kind: number
     value: -10

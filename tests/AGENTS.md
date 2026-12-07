@@ -2,7 +2,7 @@
 
 ## Overview
 
-The `tests/` directory contains tests for the optimization algorithms in `src/`. These tests validate correctness, numerical accuracy, and edge case handling without using mocks - all tests use computations. Orchestration modules may use `pytest.MonkeyPatch` on module attributes per [`PATTERNS.md`](PATTERNS.md).
+The `tests/` directory contains tests for the optimization algorithms in `src/`. These tests validate correctness, numerical accuracy, and edge case handling without using mocks - all tests use computations. Orchestration tests use the real filesystem, project-root contexts, and genuine subprocess isolation per [`PATTERNS.md`](PATTERNS.md).
 
 ## Key Concepts
 
@@ -38,46 +38,48 @@ Tests require the same dependencies as the main code:
 
 ## Usage Examples
 
-Complete the [quick start](../docs/quickstart.md) and run these examples from
-the standalone checkout root. See the [standalone fork guide](../docs/standalone.md#validation-commands) for parent Template commands.
-
 ### Run All Tests
 
 ```bash
 # From tests directory
-(cd tests && uv run --locked --extra dev pytest .)
+uv run pytest .
 
 # From project root
-uv run --locked --extra dev pytest tests/
+uv run pytest tests/
 
 # With verbose output
-uv run --locked --extra dev pytest tests/ -v
+uv run pytest tests/ -v
 
 # With coverage (local HTML exploration)
-uv run --locked --extra dev pytest tests/ --cov --cov-config=pyproject.toml --cov-report=html
+uv run pytest tests/ --cov=../src --cov-report=html
 
-# Enforced coverage gate
-uv run --locked --extra dev pytest tests/ --cov --cov-config=pyproject.toml --cov-fail-under=90
+# Canonical enforced gate (from project directory — authoritative for full src/ coverage):
+cd projects/templates/template_code_project
+uv run pytest tests/ --cov=src --cov-fail-under=90
+
+# From repo root (CI parity; same modules, project-relative coverage config):
+uv run pytest projects/templates/template_code_project/tests/ \
+  --cov=projects/templates/template_code_project/src --cov-fail-under=90
 ```
 
 ### Run Specific Test Classes
 
 ```bash
 # Test quadratic function evaluation
-uv run --locked --extra dev pytest tests/ -k "TestQuadraticFunction"
+uv run pytest tests/ -k "TestQuadraticFunction"
 
 # Test gradient computation
-uv run --locked --extra dev pytest tests/ -k "TestComputeGradient"
+uv run pytest tests/ -k "TestComputeGradient"
 
 # Test optimization algorithm
-uv run --locked --extra dev pytest tests/ -k "TestGradientDescent"
+uv run pytest tests/ -k "TestGradientDescent"
 ```
 
 ### Debug Individual Tests
 
 ```bash
 # Run single test with debug output
-uv run --locked --extra dev pytest tests/core/test_optimizer_gradient_descent.py::TestGradientDescent::test_convergence_to_optimum -v -s
+uv run pytest tests/core/test_optimizer_gradient_descent.py::TestGradientDescent::test_convergence_to_optimum -v -s
 ```
 
 ## Configuration
@@ -230,13 +232,13 @@ class TestOptimizationResult:
 Enable detailed test output:
 
 ```bash
-uv run --locked --extra dev pytest tests/ -v -s --tb=long
+uv run pytest tests/ -v -s --tb=long
 ```
 
 Check test coverage:
 
 ```bash
-uv run --locked --extra dev pytest tests/ --cov --cov-config=pyproject.toml --cov-report=term-missing
+uv run pytest tests/ --cov=../src --cov-report=term-missing
 ```
 
 ## Best Practices

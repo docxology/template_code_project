@@ -1,6 +1,6 @@
 # Manuscript Syntax Reference (template_code_project)
 
-Project-specific overlay on the canonical [`docs/guides/manuscript-semantics.md`](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/guides/manuscript-semantics.md) — read that file first; this file documents the **template_code_project**-specific figure registry, equation labels, and `{{TOKEN}}` table.
+Project-specific overlay on the canonical [`docs/guides/manuscript-semantics.md`](../../../../docs/guides/manuscript-semantics.md) — read that file first; this file documents the **template_code_project**-specific figure registry, equation labels, and `{{TOKEN}}` table.
 
 ## Citation Syntax (Pandoc)
 
@@ -40,18 +40,18 @@ Reference equations with `[@eq:label]` (parenthetical) or `@eq:label` (narrative
 |---|---|---|
 | `{#eq:optimization_problem}` | $\min_x f(x)$ | `01_introduction.md` |
 | `{#eq:gradient_descent_update}` | $x_{k+1} = x_k - \alpha \nabla f(x_k)$ | `01_introduction.md` |
-| `{#eq:convergence_factor}` | $\rho(\alpha)=\max_i\lvert 1-\alpha\lambda_i\rvert$ | `02_methodology.md` |
+| `{#eq:convergence_factor}` | $\rho = |\lambda_{\max}-\alpha\lambda_{\min}| / |\lambda_{\min}+\alpha\lambda_{\max}|$ | `02_methodology.md` |
 | `{#eq:scalar_linear_update}` | $x_{k+1}-x^\ast = (1-\alpha)(x_k-x^\ast)$ | `03_results.md` |
-| `{#eq:convergence_bound}` | Exact unit-Hessian objective-gap update | `03_results.md` |
-| `{#eq:error_bound}` | Worst-case Euclidean iterate-error bound | `03_results.md` |
-| `{#eq:iteration_complexity}` | $k_\epsilon=\lceil\log(\epsilon)/\log(\rho(\alpha))\rceil$ for $0<\rho(\alpha)<1$ | `03_results.md` |
+| `{#eq:convergence_bound}` | Per-iteration objective bound | `03_results.md` |
+| `{#eq:error_bound}` | Iterate-error contraction | `03_results.md` |
+| `{#eq:iteration_complexity}` | $k \geq \log\epsilon / \log\rho$ | `03_results.md` |
 | `{#eq:quadratic_objective}` | $f(x) = \tfrac12 x^T A x - b^T x$ | `05_experimental_setup.md` |
 
 ## Figure References
 
 ```markdown
 <!-- Figure with label -->
-![Convergence plot showing objective value vs iteration](../../output/figures/convergence_plot.png){#fig:convergence width=80%}
+![Convergence plot showing objective value vs iteration](../output/figures/convergence_plot.png){#fig:convergence width=80%}
 
 <!-- Reference in text -->
 [@fig:convergence] demonstrates...
@@ -165,8 +165,8 @@ Files are assembled in lexicographic order by `infrastructure/rendering/pdf_rend
 
 ## See Also
 
-- [`../../../docs/guides/manuscript-semantics.md`](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/guides/manuscript-semantics.md) — Repository-wide canonical semantics
+- [`../../../docs/guides/manuscript-semantics.md`](../../../../docs/guides/manuscript-semantics.md) — Repository-wide canonical semantics
 - [`AGENTS.md`](AGENTS.md) — RASP protocol and AI agent constraints
-- [`../docs/rendering_pipeline.md`](../rendering_pipeline.md) — Full rendering flow
-- [`../docs/syntax_guide.md`](../syntax_guide.md) — Complete `{{VARIABLE}}` token reference
+- [`../docs/rendering_pipeline.md`](../docs/rendering_pipeline.md) — Full rendering flow
+- [`../docs/syntax_guide.md`](../docs/syntax_guide.md) — Complete `{{VARIABLE}}` token reference
 - [`preamble.md`](preamble.md) — Active LaTeX preamble

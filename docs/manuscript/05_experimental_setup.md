@@ -18,7 +18,7 @@ The experiment systematically varies the gradient descent step size across {{CON
 
 {{CONFIG_STEP_SIZES_BULLETS}}
 
-All runs start from the initial point $x_0 = {{CONFIG_INITIAL_POINT}}$ and use a convergence tolerance of $\|{\nabla f}\| < {{CONFIG_TOLERANCE}}$ with a maximum iteration limit of $N_{\max} = {{CONFIG_MAX_ITERATIONS}}$.
+The configured step-size comparison starts from the initial point $x_0 = {{CONFIG_INITIAL_POINT}}$ and uses a convergence tolerance of $\|{\nabla f}\| < {{CONFIG_TOLERANCE}}$ with a maximum iteration limit of $N_{\max} = {{CONFIG_MAX_ITERATIONS}}$.
 
 ## Numerical Stability Grid
 
@@ -50,7 +50,7 @@ PDF compilation then reads from `output/manuscript/` so that figure paths and nu
 | Figure ([@sec:results]) | Primary inputs |
 |--------------------|------------------|
 | Convergence trajectories | `experiment.step_sizes`, `initial_point`, `tolerance`, `max_iterations` |
-| Step-size sensitivity | Stable step sizes in `core/sweeps.py` and the configured iteration cap |
+| Step-size sensitivity | Stable step sizes in `src/template_code_project/core/sweeps.py` and the configured iteration cap |
 | Convergence rate | Same trajectories as above; tolerance line uses `convergence_tolerance` |
 | Complexity diagnostic | Iteration counts and objective errors from the configured sweep, plus theoretical curves |
 | Stability heatmap | `stability_starting_points` $\times$ `stability_step_sizes` |
