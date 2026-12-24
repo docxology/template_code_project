@@ -488,3 +488,13 @@ def test_legacy_sensitivity_sweep_retains_its_default_grid_and_cap():
     assert len(sweep.alphas) == 10
     assert sweep.iterations[0] == 500
     assert sweep.iterations[-1] == 37
+
+
+def test_project_config_is_loaded_from_docs_manuscript():
+    """Regression: the real project config must resolve under docs/manuscript."""
+    project_root = Path(__file__).resolve().parent.parent
+    variables = generate_variables(project_root)
+
+    assert variables["CONFIG_VERSION"] == "3.0.0"
+    assert variables["CONFIG_HASH"] != "N/A"
+    assert len(variables["CONFIG_HASH"]) == 16

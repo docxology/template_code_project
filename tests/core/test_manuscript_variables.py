@@ -591,7 +591,7 @@ def test_all_manuscript_tokens_are_generated(tmp_path):
     produced = set(generate_variables(root))
 
     project_root = Path(__file__).resolve().parents[2]
-    manuscript_dir = project_root / "manuscript"
+    manuscript_dir = project_root / "docs" / "manuscript"
     if not manuscript_dir.is_dir():
         pytest.skip("manuscript/ directory not found; skipping cross-reference check")
 
@@ -664,3 +664,13 @@ def test_step_sensitivity_uses_the_configured_iteration_cap():
     assert sweep.iterations[-1] < config.max_iterations
     assert max(sweep.iterations) == config.max_iterations
     assert max(sensitivity_sweep(config, max_iter=7).iterations) == 7
+
+
+def test_project_config_is_loaded_from_docs_manuscript():
+    """Regression: the real project config must resolve under docs/manuscript."""
+    project_root = Path(__file__).resolve().parents[2]
+    variables = generate_variables(project_root)
+
+    assert variables["CONFIG_VERSION"] == "3.0.0"
+    assert variables["CONFIG_HASH"] != "N/A"
+    assert len(variables["CONFIG_HASH"]) == 16

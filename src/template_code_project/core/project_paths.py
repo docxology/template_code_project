@@ -12,6 +12,24 @@ _DEFAULT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 _PROJECT_ROOT_OVERRIDE: ContextVar[Path | None] = ContextVar("template_code_project_root", default=None)
 
 
+def manuscript_config_path(project_root: Path) -> Path:
+    """Resolve the manuscript ``config.yaml`` under the current layout.
+
+    Prefers ``docs/manuscript/config.yaml`` (the post-consolidation layout) and
+    falls back to the legacy ``manuscript/config.yaml`` for older checkouts.
+    When neither exists the canonical ``docs/manuscript`` path is returned so
+    callers report a meaningful missing-file warning.
+    """
+    root = Path(project_root)
+    current = root / "docs" / "manuscript" / "config.yaml"
+    legacy = root / "manuscript" / "config.yaml"
+    if current.exists():
+        return current
+    if legacy.exists():
+        return legacy
+    return current
+
+
 @contextmanager
 def project_root_context(project_root: Path) -> Iterator[Path]:
     """Temporarily route all exemplar output helpers to ``project_root``."""

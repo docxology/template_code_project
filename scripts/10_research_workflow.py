@@ -15,8 +15,14 @@ import sys
 from pathlib import Path
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
-REPO_ROOT = Path(__file__).resolve().parents[4]
-sys.path.insert(0, str(REPO_ROOT))
+
+try:
+    from ._bootstrap import configure_paths, require_infrastructure
+except ImportError:  # pragma: no cover — direct script execution
+    from _bootstrap import configure_paths, require_infrastructure
+
+configure_paths(PROJECT_DIR)
+require_infrastructure("10_research_workflow.py")
 
 from infrastructure.core.logging.utils import get_logger  # noqa: E402
 from infrastructure.research.config import load_research_workflow_config  # noqa: E402

@@ -41,7 +41,7 @@ uv run --no-sync --offline --project projects/templates/template_code_project \
   --cov=projects/templates/template_code_project/src --cov-fail-under=90
 ```
 
-Expected: passing tests and coverage above the 90% gate. Live collection counts are tracked in [`../../../docs/_generated/COUNTS.md`](../../../../docs/_generated/COUNTS.md).
+Expected: passing tests and coverage above the 90% gate. Live collection counts are tracked in [`../../../docs/_generated/COUNTS.md`](https://github.com/docxology/template/blob/main/docs/_generated/COUNTS.md).
 
 ## Execute the Analysis Pipeline
 
@@ -65,7 +65,7 @@ For the complete manuscript path, use the resolved core pipeline instead of
 the analysis-only command above. It executes the configured producers,
 including the separate dashboard and token hydration, then renders, validates
 and copies the deliverables. Rendering tools and the Root runtime must already
-be prepared; see the [shared run surface](../../../README.md#run-surface).
+be prepared; see the [shared run surface](https://github.com/docxology/template/blob/main/README.md#run-surface).
 
 ```bash
 ./run.sh --pipeline --project templates/template_code_project --mode core
@@ -82,9 +82,9 @@ Final PDF: `projects/templates/template_code_project/output/pdf/template_code_pr
 
 ## Common Next Steps
 
-- **Change step sizes**: edit `projects/templates/template_code_project/manuscript/config.yaml` → `experiment.step_sizes`, then re-run steps 2–4.
+- **Change step sizes**: edit `docs/manuscript/config.yaml` → `experiment.step_sizes`, then re-run steps 2–4.
 - **Add a new algorithm**: extend `src/template_code_project/core/optimizer.py`, add tests in `tests/core/test_optimizer.py`, and call it from the analysis script (see `docs/architecture.md`).
-- **Modify the manuscript**: edit markdown files under `projects/templates/template_code_project/manuscript/`, then hydrate variables and re-render (steps 3–4).
+- **Modify the manuscript**: edit markdown files under `docs/manuscript/`, then hydrate variables and re-render (steps 3–4).
 
 ## Getting Help
 

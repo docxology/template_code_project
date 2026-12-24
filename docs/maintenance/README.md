@@ -9,5 +9,5 @@ link targets.
 Use the [export manifest](../../.template-export.json) to identify the imported
 Template source and the [publication-tree inventory](../../.template-publication-tree.json)
 to identify managed paths and their recorded hashes. See the
-[standalone guide](../standalone.md) for project setup and the
+[standalone guide](../../STANDALONE.md) for project setup and the
 [rendering guide](../rendering_pipeline.md) for reader verification.

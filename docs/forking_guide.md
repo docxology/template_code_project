@@ -29,7 +29,7 @@ uv run python projects/working/my_project/scripts/optimization_analysis.py
 
 **⚠️ Confidentiality invariant.** The repo `.gitignore` is configured so
 that **only** the public canonical exemplars listed in
-[`../../../docs/_generated/active_projects.md`](../../../../docs/_generated/active_projects.md)
+[`../../../docs/_generated/active_projects.md`](https://github.com/docxology/template/blob/main/docs/_generated/active_projects.md)
 under `projects/` are ever git-tracked. Your fork (`projects/working/my_project/`)
 is local-only and won't be pushed to the public repo even if you `git
 add -f` it — `scripts/audit/check_tracked_all.py` blocks the push in
@@ -109,7 +109,7 @@ your changes introduced into the shipped templates.
 
 ## Sibling exemplar
 
-[`template_prose_project`](../../template_prose_project) is the
+[`template_prose_project`](https://github.com/docxology/template/blob/main/tree/main/projects/templates/template_prose_project) is the
 prose-review sibling — same shape, no algorithm, validates a manuscript
 instead of analyzing it. If your work is editorial rather than
 numerical, fork that one instead.
@@ -122,4 +122,4 @@ numerical, fork that one instead.
 - [`testing_philosophy.md`](testing_philosophy.md) — zero-mock standard
 - [`output_inventory.md`](output_inventory.md) — producer/consumer graph
 - [`troubleshooting.md`](troubleshooting.md) — symptom-driven fixes
-- [`../../../scripts/audit/check_template_drift.py`](../../../../scripts/audit/check_template_drift.py) — the drift checker
+- [`../../../scripts/audit/check_template_drift.py`](https://github.com/docxology/template/blob/main/blob/main/scripts/audit/check_template_drift.py) — the drift checker

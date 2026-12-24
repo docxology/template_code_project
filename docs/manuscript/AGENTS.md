@@ -6,7 +6,7 @@ version: "2.5.2"
 
 # Manuscript (`projects/templates/template_code_project/manuscript/`)
 
-Repository-wide agent rules for this exemplar live in [`../docs/agent_instructions.md`](../docs/agent_instructions.md). This file covers **manuscript-specific** editing: file roles, `{{VARIABLE}}` token protocol, figure protocol, and the section modification workflow.
+Repository-wide agent rules for this exemplar live in [`../docs/agent_instructions.md`](../agent_instructions.md). This file covers **manuscript-specific** editing: file roles, `{{VARIABLE}}` token protocol, figure protocol, and the section modification workflow.
 
 ## File Inventory
 
@@ -52,7 +52,7 @@ grep -r "{{" projects/templates/template_code_project/output/manuscript/ 2>/dev/
   || echo "All tokens resolved"
 ```
 
-See [`../docs/syntax_guide.md`](../docs/syntax_guide.md) for an illustrative token reference table — it is a subset that may lag behind the code, per that file's own disclaimer. The authoritative source of truth is the return value of `src/template_code_project/core/manuscript_variables.py::generate_variables()`; the live cross-reference test `tests/core/test_manuscript_variables.py::test_all_manuscript_tokens_are_generated` is what actually gates completeness.
+See [`../docs/syntax_guide.md`](../syntax_guide.md) for an illustrative token reference table — it is a subset that may lag behind the code, per that file's own disclaimer. The authoritative source of truth is the return value of `src/template_code_project/core/manuscript_variables.py::generate_variables()`; the live cross-reference test `tests/core/test_manuscript_variables.py::test_all_manuscript_tokens_are_generated` is what actually gates completeness.
 
 ## Figure Protocol
 
@@ -71,7 +71,7 @@ All six figures must be referenced via Pandoc-crossref `[@fig:label]`, never wit
 1. Add a generator function to `src/template_code_project/figures/` and wire it through `src/template_code_project/analysis/` (script entry: `scripts/optimization_analysis.py`).
 2. In the appropriate manuscript section, add a Pandoc image line (alt, relative path under `../output/figures/`, and `{#fig:…}`) by copying the structure of any figure in `03_results.md` and updating the path to match the file your generator writes.
 3. Reference in prose: `[@fig:new_label]` (parenthetical) or `@fig:new_label` (narrative)
-4. Document in [`../docs/output_inventory.md`](../docs/output_inventory.md) regeneration table
+4. Document in [`../docs/output_inventory.md`](../output_inventory.md) regeneration table
 
 ## Infrastructure Coupling (`scripts/`, not `src/`)
 
@@ -107,7 +107,7 @@ Follow these steps in order whenever you change behavior and need to update the 
 > `chrome-headless-shell` in the Puppeteer cache. Install it once
 > (`npx --yes puppeteer browsers install chrome-headless-shell`) or the
 > **PDF Rendering** stage fails while per-section slides still render. Full
-> detail: [`../docs/rendering_pipeline.md`](../docs/rendering_pipeline.md#prerequisite-mermaid-diagrams-need-chrome-headless-shell).
+> detail: [`../docs/rendering_pipeline.md`../rendering_pipeline.md#prerequisite-mermaid-diagrams-need-chrome-headless-shell.
 
 Final deliverables appear under `output/templates/template_code_project/` after `scripts/pipeline/stage_05_copy.py` runs (working files remain under `projects/templates/template_code_project/output/` during the run).
 
@@ -121,8 +121,8 @@ Final deliverables appear under `output/templates/template_code_project/` after 
 
 - [`README.md`](README.md) — Quick orientation
 - [`SYNTAX.md`](SYNTAX.md) — Pandoc syntax reference for this manuscript
-- [`../../../docs/guides/manuscript-semantics.md`](../../../../docs/guides/manuscript-semantics.md) — Repository-wide canonical manuscript semantics shared by the permanent exemplars
-- [`../docs/rendering_pipeline.md`](../docs/rendering_pipeline.md) — Manuscript → PDF flow (4 phases)
-- [`../docs/syntax_guide.md`](../docs/syntax_guide.md) — Complete `{{VARIABLE}}` token reference
-- [`../src/template_code_project/core/manuscript_variables.py`](../src/template_code_project/core/manuscript_variables.py) — Variable computation logic (`generate_variables()`)
-- [`../scripts/z_generate_manuscript_variables.py`](../scripts/z_generate_manuscript_variables.py) — Thin orchestrator that runs the above and writes output files
+- [`../../../docs/guides/manuscript-semantics.md`](https://github.com/docxology/template/blob/main/docs/guides/manuscript-semantics.md) — Repository-wide canonical manuscript semantics shared by the permanent exemplars
+- [`../docs/rendering_pipeline.md`](../rendering_pipeline.md) — Manuscript → PDF flow (4 phases)
+- [`../docs/syntax_guide.md`](../syntax_guide.md) — Complete `{{VARIABLE}}` token reference
+- [`../src/template_code_project/core/manuscript_variables.py`../../src/template_code_project/core/manuscript_variables.py — Variable computation logic (`generate_variables()`)
+- [`../scripts/z_generate_manuscript_variables.py`../../scripts/z_generate_manuscript_variables.py — Thin orchestrator that runs the above and writes output files

@@ -251,9 +251,9 @@ standards apply:
 
 When editing manuscript markdown:
 
-- [`manuscript/SYNTAX.md`](manuscript/SYNTAX.md) — citation, equation, figure, table, and section conventions specific to this project (label registries for all 6 figures and 8 equations).
+- [`manuscript/SYNTAX.md`](docs/manuscript/SYNTAX.md) — citation, equation, figure, table, and section conventions specific to this project (label registries for all 6 figures and 8 equations).
 - [Monorepo manuscript semantics](https://github.com/docxology/template/blob/main/docs/guides/manuscript-semantics.md) — repository-wide manuscript semantics.
-- [`manuscript/AGENTS.md`](manuscript/AGENTS.md) — `{{TOKEN}}` substitution protocol and section-modification workflow.
+- [`manuscript/AGENTS.md`](docs/manuscript/AGENTS.md) — `{{TOKEN}}` substitution protocol and section-modification workflow.
 
 ## More Information
 
@@ -262,7 +262,7 @@ See [AGENTS.md](AGENTS.md) for technical documentation.
 ## Template integrity
 
 - Forward backlog: [`TODO.md`](TODO.md).
-- Copy-and-customize config: [`manuscript/config.yaml.example`](manuscript/config.yaml.example).
+- Copy-and-customize config: [`manuscript/config.yaml.example`](docs/manuscript/config.yaml.example).
 - Project validation: `uv run pytest projects/templates/template_code_project/tests/ --cov=projects/templates/template_code_project/src --cov-fail-under=90`.
 - Repo drift validation (**monorepo checkout only**): `uv run python scripts/audit/check_template_drift.py --strict`.
 

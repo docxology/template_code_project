@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import importlib
 import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -68,3 +71,38 @@ def test_run_api_doc_generation_continues_when_glossary_index_fails(tmp_path: Pa
     assert api_ref.is_file()
     assert result["glossary"] is None
     assert result["api_reference"] == str(api_ref)
+
+
+def test_stage_scripts_do_not_assume_monorepo_depth() -> None:
+    """Regression (#41): no stage may walk a fixed number of parents."""
+    for name in (
+        "00_preflight.py",
+        "08_connector_search.py",
+        "09_provenance_record.py",
+        "10_research_workflow.py",
+    ):
+        source = (PROJECT_ROOT / "scripts" / name).read_text(encoding="utf-8")
+        assert "parents[4]" not in source, name
+
+
+def test_configure_paths_stays_inside_standalone_repository() -> None:
+    """The shared bootstrap never inserts a parent-of-repository path."""
+    from scripts._bootstrap import configure_paths, template_repo_root
+
+    if template_repo_root(PROJECT_ROOT) is not None:
+        pytest.skip("running inside a template monorepo checkout")
+
+    before = set(sys.path)
+    configure_paths(PROJECT_ROOT)
+    added = [Path(entry) for entry in set(sys.path) - before]
+    for path in added:
+        resolved = path.resolve()
+        assert resolved == PROJECT_ROOT or PROJECT_ROOT in resolved.parents
+
+
+def test_stage_scripts_resolve_project_dir_inside_repository() -> None:
+    for name in ("00_preflight", "08_connector_search", "09_provenance_record", "10_research_workflow"):
+        module = importlib.import_module(f"scripts.{name}")
+        project_dir = getattr(module, "PROJECT_DIR", getattr(module, "PROJECT_ROOT", None))
+        assert project_dir is not None
+        assert Path(project_dir).resolve() == PROJECT_ROOT

@@ -218,14 +218,24 @@ def trajectory_invariants(
     for alpha in cfg.step_sizes:
         if float(alpha) >= bound:
             continue
-        traj = simulate_trajectory(float(alpha), max_iter=max_iter)
+        traj = simulate_trajectory(
+            float(alpha),
+            max_iter=max_iter,
+            A=cfg.A_array(),
+            b=cfg.b_array(),
+            initial_point=cfg.x0(),
+            tolerance=cfg.tolerance,
+        )
         out.append(
             InvariantResult(
                 name=f"trajectory_monotone_alpha={alpha:g}",
                 kind="monotone_decreasing",
                 actual=list(traj["objectives"]),
                 tol=1e-9,
-                description=(f"simulate_trajectory(α={alpha:g}, max_iter={max_iter}) is monotone non-increasing"),
+                description=(
+                    f"simulate_trajectory(α={alpha:g}, max_iter={max_iter}) is monotone "
+                    "non-increasing for the configured quadratic problem"
+                ),
             )
         )
     return out
