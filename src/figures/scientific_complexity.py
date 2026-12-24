@@ -11,7 +11,6 @@ import numpy as np
 from ..experiment_config import ExperimentConfig
 from ..optimizer import quadratic_optimum
 from ..template_code_project.figures.scientific_complexity import (
-    _plot_objective_gap_updates,
     compute_theoretical_complexity,
 )
 from ..viz_config import VIZ_CONFIG, agency_category
@@ -388,9 +387,34 @@ def generate_complexity_visualization(
         )
 
     # ------------------------------------------------------------------
-    # Panel 3 — Observed and theoretical updates to the same objective-gap target
+    # Panel 3 — Theoretical vs empirical complexity (log scale)
     # ------------------------------------------------------------------
-    _plot_objective_gap_updates(ax3, step_sizes, results, f_star, theoretical_complexity, primary_profile.hessian_scale)
+    ax3.semilogy(
+        step_sizes,
+        iterations,
+        color=bar_color,
+        linewidth=2.5,
+        marker="o",
+        markersize=10,
+        markerfacecolor="white",
+        markeredgewidth=2,
+        label="Empirical",
+    )
+    ax3.semilogy(
+        step_sizes,
+        theoretical_complexity,
+        color=theory_color,
+        linestyle="--",
+        linewidth=2,
+        marker="^",
+        markersize=8,
+        label="Theoretical 1/(2α·L·(1−αL))",
+    )
+    ax3.set_xlabel("Step Size (α)", fontsize=11, fontweight="medium")
+    ax3.set_ylabel("Iterations (log)", fontsize=11, fontweight="medium")
+    ax3.set_title("Theoretical vs Empirical Complexity", fontsize=12, fontweight="bold")
+    ax3.legend(loc="upper right", framealpha=0.95, fontsize=9)
+    ax3.grid(True, alpha=0.3)
 
     # ------------------------------------------------------------------
     # Panel 4 — Contraction factor per step size

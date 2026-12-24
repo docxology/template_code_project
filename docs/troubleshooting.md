@@ -118,7 +118,7 @@ before compilation.
 
 ```bash
 # macOS / Linux
-Follow the [checksum-verified uv installation instructions](../../../../docs/operational/build/dependency-management.md#installing-uv).
+Follow the [checksum-verified uv installation instructions](https://github.com/docxology/template/blob/main/docs/operational/build/dependency-management.md#installing-uv).
 
 # Homebrew (macOS)
 brew install uv

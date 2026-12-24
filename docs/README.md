@@ -121,6 +121,6 @@ grep -r "from infrastructure\|import infrastructure" projects/templates/template
 
 - [../AGENTS.md](../AGENTS.md) — Full project documentation (API reference, known issues, complete directory map)
 - [../README.md](../README.md) — Project quick start
-- [../manuscript/AGENTS.md](../manuscript/AGENTS.md) — Manuscript directory rules and `{{VARIABLE}}` protocol
+- [../manuscript/AGENTS.md](manuscript/AGENTS.md) — Manuscript directory rules and `{{VARIABLE}}` protocol
 - [output_conventions.md](output_conventions.md) — Output directory structure and regeneration
 - [Monorepo docs/](https://github.com/docxology/template/tree/main/docs/) — Repository-level documentation hub (measured file/subdirectory counts live in its generated `COUNTS.md`)

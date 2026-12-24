@@ -34,6 +34,7 @@ from template_code_project.core.invariants import (
     gradient_consistency_invariants,
     trajectory_invariants,
 )
+from template_code_project.core.optimizer import simulate_trajectory
 
 # The convergence-invariant builder deliberately runs gradient descent at step
 # sizes above the stable bound 2/λ_max(A) to exercise the unstable branch; the
@@ -326,6 +327,22 @@ class TestTrajectoryInvariants:
         # Only α=0.1 is below the 0.5 bound for cfg_2d.
         names = [i.name for i in invs]
         assert names == ["trajectory_monotone_alpha=0.1"]
+
+    def test_trajectory_uses_configured_problem(self, cfg_2d):
+        """Regression: trajectory invariants must solve cfg's A/b/x0 problem."""
+        invs = trajectory_invariants(cfg_2d, max_iter=40)
+        assert len(invs) == 1
+        expected = simulate_trajectory(
+            0.1,
+            max_iter=40,
+            A=cfg_2d.A_array(),
+            b=cfg_2d.b_array(),
+            initial_point=cfg_2d.x0(),
+            tolerance=cfg_2d.tolerance,
+        )
+        np.testing.assert_allclose(invs[0].actual, expected["objectives"])
+        default = simulate_trajectory(0.1, max_iter=40)
+        assert not np.allclose(invs[0].actual, default["objectives"])
 
 
 # ---------------------------------------------------------------------------

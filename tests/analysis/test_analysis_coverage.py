@@ -229,7 +229,7 @@ class TestPublishingExtended:
 @pytest.mark.slow
 class TestMainBranches:
     def _copy_manuscript(self, tmp_path: Path) -> None:
-        shutil.copytree(PROJECT_ROOT / "manuscript", tmp_path / "manuscript")
+        shutil.copytree(PROJECT_ROOT / "docs" / "manuscript", tmp_path / "manuscript")
 
     def test_main_requires_writable_validation_report(self, tmp_path: Path):
         from infrastructure.core.exceptions import ValidationError
@@ -277,7 +277,7 @@ class TestMainBranches:
 
 class TestMainErrors:
     def _copy_manuscript(self, tmp_path: Path) -> None:
-        shutil.copytree(PROJECT_ROOT / "manuscript", tmp_path / "manuscript")
+        shutil.copytree(PROJECT_ROOT / "docs" / "manuscript", tmp_path / "manuscript")
 
     def test_main_reraises_script_execution_error(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         from infrastructure.core.exceptions import ScriptExecutionError

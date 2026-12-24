@@ -8,7 +8,7 @@ The results come from `scripts/optimization_analysis.py` and are read from its C
 
 [@fig:convergence] compares gradient-descent trajectories from the configured initial point $x_0 = {{CONFIG_INITIAL_POINT}}$. The plotted objective histories come from the same `gradient_descent()` runs listed in [@tbl:opt_results]. The update is $x_{k+1} = x_k - \alpha \nabla f(x_k)$.
 
-![Objective value $f(x_k)$ versus iteration $k$ at {{CONFIG_NUM_STEP_SIZES}} configured step sizes. The y-axis limits keep the contracting trajectories visible. The dashed reference marks the analytic optimum $f(x^\ast)={{RESULT_OPTIMUM_F}}$.](../output/figures/convergence_plot.png){#fig:convergence}
+![Objective value $f(x_k)$ versus iteration $k$ at {{CONFIG_NUM_STEP_SIZES}} configured step sizes. The y-axis limits keep the contracting trajectories visible. The dashed reference marks the analytic optimum $f(x^\ast)={{RESULT_OPTIMUM_F}}$.](../../output/figures/convergence_plot.png){#fig:convergence}
 
 **Key observations from [@fig:convergence]:**
 
@@ -20,7 +20,7 @@ The results come from `scripts/optimization_analysis.py` and are read from its C
 
 [@fig:step_sensitivity] examines how the choice of step size affects the convergence path and solution quality. The analysis reveals the trade-off between convergence speed and numerical stability.
 
-![Sensitivity sweep on the separate stable grid defined in `src/template_code_project/core/sweeps.py`. Left, iterations at termination compared with the configured cap $N_{\max}={{CONFIG_MAX_ITERATIONS}}$. Reaching the cap can leave a nonzero error. Right, final objective values against the initial and analytic optimum references.](../output/figures/step_size_sensitivity.png){#fig:step_sensitivity}
+![Sensitivity sweep on the separate stable grid defined in `src/template_code_project/core/sweeps.py`. Left, iterations at termination compared with the configured cap $N_{\max}={{CONFIG_MAX_ITERATIONS}}$. Reaching the cap can leave a nonzero error. Right, final objective values against the initial and analytic optimum references.](../../output/figures/step_size_sensitivity.png){#fig:step_sensitivity}
 
 ## Quantitative Results
 
@@ -40,7 +40,7 @@ Modern convergence analysis builds on foundational work in gradient methods [@ne
 
 [@fig:convergence_rate] provides a comparative analysis of convergence rates across different step sizes, validating theoretical predictions against empirical results.
 
-![Absolute objective error $|f(x_k)-f(x^\ast)|$ on a logarithmic y-axis. For the unit-Hessian example, a nonzero error has slope $2\log_{10}\rho(\alpha)$ until numerical precision limits the comparison. The exact step $\alpha=1$ makes the error zero in one update. The dashed line shows the configured plotting reference $\varepsilon={{CONFIG_CONVERGENCE_TOL}}$.](../output/figures/convergence_rate_comparison.png){#fig:convergence_rate}
+![Absolute objective error $|f(x_k)-f(x^\ast)|$ on a logarithmic y-axis. For the unit-Hessian example, a nonzero error has slope $2\log_{10}\rho(\alpha)$ until numerical precision limits the comparison. The exact step $\alpha=1$ makes the error zero in one update. The dashed line shows the configured plotting reference $\varepsilon={{CONFIG_CONVERGENCE_TOL}}$.](../../output/figures/convergence_rate_comparison.png){#fig:convergence_rate}
 
 For the scalar problem with $A = 1$ and optimum $x^\ast = b$, one step of gradient descent with fixed $\alpha$ gives
 $$
@@ -113,7 +113,7 @@ For a positive-definite quadratic, contraction requires $0 < \alpha < 2/\lambda_
 
 [@fig:complexity] provides a visualization of the algorithm's computational characteristics, including time and space complexity analysis across different problem scales.
 
-![Six-panel diagnostic from `generate_complexity_visualization()` (3×2 grid).](../output/figures/algorithm_complexity.png){#fig:complexity}
+![Six-panel diagnostic from `generate_complexity_visualization()` (3×2 grid).](../../output/figures/algorithm_complexity.png){#fig:complexity}
 
 The panels in [@fig:complexity] encode the following diagnostics:
 
@@ -136,13 +136,13 @@ The benchmark illustrates these relationships over the configured small dimensio
 
 [@fig:benchmark] shows deterministic computational work and convergence iterations for `gradient_descent()` on identity-Hessian quadratics of dimension $d \in \{{{CONFIG_BENCHMARK_DIMS}}\}$.
 
-![Deterministic dimensional benchmark from `generate_benchmark_visualization()`. Dimensions $d \in \{{{CONFIG_BENCHMARK_DIMS}}\}$ run on identity-Hessian quadratics with $\alpha=0.1$ and gradient tolerance $10^{-10}$. **Left**: the work proxy $d \times \text{iterations}$ counts the vector dimensions across the recorded iterations. **Right**: exact iterations to convergence. Wall-clock microseconds are intentionally excluded because they vary with hardware and host load. The similar iteration counts are expected because $\kappa(I_d)=1$ and the contraction factor $\rho=|1-\alpha|=0.9$ is dimension-independent.](../output/figures/performance_benchmark.png){#fig:benchmark}
+![Deterministic dimensional benchmark from `generate_benchmark_visualization()`. Dimensions $d \in \{{{CONFIG_BENCHMARK_DIMS}}\}$ run on identity-Hessian quadratics with $\alpha=0.1$ and gradient tolerance $10^{-10}$. **Left**: the work proxy $d \times \text{iterations}$ counts the vector dimensions across the recorded iterations. **Right**: exact iterations to convergence. Wall-clock microseconds are intentionally excluded because they vary with hardware and host load. The similar iteration counts are expected because $\kappa(I_d)=1$ and the contraction factor $\rho=|1-\alpha|=0.9$ is dimension-independent.](../../output/figures/performance_benchmark.png){#fig:benchmark}
 
 ### Numerical Stability Analysis
 
 [@fig:stability] maps the final objective error across {{CONFIG_NUM_STABILITY_STARTS}} configured starting points and {{CONFIG_NUM_STABILITY_STEPS}} configured step sizes.
 
-![Numerical stability heatmap. Each of the {{CONFIG_STABILITY_CELLS}} cells shows $\log_{10}|f(x)-f(x^\ast)|$ at termination for one starting point and step size, with a lower floor for plotting. The configured iteration cap applies to every cell. The right panel shows the separate scalar objective stability score, {{STABILITY_SCORE}} out of 1.00.](../output/figures/stability_analysis.png){#fig:stability}
+![Numerical stability heatmap. Each of the {{CONFIG_STABILITY_CELLS}} cells shows $\log_{10}|f(x)-f(x^\ast)|$ at termination for one starting point and step size, with a lower floor for plotting. The configured iteration cap applies to every cell. The right panel shows the separate scalar objective stability score, {{STABILITY_SCORE}} out of 1.00.](../../output/figures/stability_analysis.png){#fig:stability}
 
 ### Performance Metrics Summary
 

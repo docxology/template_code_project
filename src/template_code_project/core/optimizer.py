@@ -310,6 +310,7 @@ def simulate_trajectory(
     A: np.ndarray | None = None,
     b: np.ndarray | None = None,
     initial_point: np.ndarray | None = None,
+    tolerance: float = 1e-8,
 ) -> dict[str, list[int] | list[float]]:
     """Run gradient descent and return iteration/objective history.
 
@@ -323,6 +324,7 @@ def simulate_trajectory(
         A: Optional quadratic coefficient matrix (default: identity).
         b: Optional linear coefficient vector (default: ones).
         initial_point: Starting point (default: [0.0]).
+        tolerance: Gradient-norm convergence tolerance (default: 1e-8).
 
     Returns:
         Dict with keys 'iterations' (list[int]) and 'objectives' (list[float]).
@@ -342,7 +344,7 @@ def simulate_trajectory(
         gradient_func=grad_func,
         step_size=step_size,
         max_iterations=max_iter,
-        tolerance=1e-8,
+        tolerance=tolerance,
         verbose=False,
     )
     return {

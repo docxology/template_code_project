@@ -59,7 +59,7 @@ class TestBuildDashboardCLI:
                 ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
             )
         (standalone / "manuscript").mkdir()
-        shutil.copy2(PROJECT_ROOT / "manuscript" / "config.yaml", standalone / "manuscript" / "config.yaml")
+        shutil.copy2(PROJECT_ROOT / "docs" / "manuscript" / "config.yaml", standalone / "manuscript" / "config.yaml")
         shutil.copy2(PROJECT_ROOT / "pyproject.toml", standalone / "pyproject.toml")
         for argv in (
             ["git", "init", "."],
