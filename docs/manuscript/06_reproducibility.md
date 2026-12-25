@@ -50,7 +50,7 @@ This exemplar also demonstrates `infrastructure.benchmark`. The thin orchestrato
 
 The manuscript uses generated variables for measured outcomes. The formulas and methods come from the authored source.
 
-- **Configuration variables**: Drawn from `manuscript/config.yaml` (`experiment:` section)
+- **Configuration variables**: Drawn from `docs/manuscript/config.yaml` (`experiment:` section)
 - **Result variables**: Computed from `output/data/optimization_results.csv`
 - **Stability variables**: Extracted from `output/reports/stability_analysis.json`
 - **Provenance variables**: Generated at substitution time (timestamps, hashes, versions)

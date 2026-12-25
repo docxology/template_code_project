@@ -54,7 +54,7 @@ ls -la output/data/
 
 Full API and smoke-test notes: [`AGENTS.md`](AGENTS.md).
 
-`manuscript/config.yaml` declares the analysis order: optimization,
+`docs/manuscript/config.yaml` declares the analysis order: optimization,
 benchmark, dashboard, API documentation, then manuscript variables.
 Optional connector and provenance stages use the repository's canonical
 orchestrators when explicitly requested; see

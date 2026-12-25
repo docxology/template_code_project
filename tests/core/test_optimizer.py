@@ -198,6 +198,40 @@ class TestComputeGradient:
         result = quadratic_function(x)
         assert np.isnan(result)
 
+    def test_nonsymmetric_matrix_is_rejected(self):
+        """Regression (#47): the objective, gradient, and optimum require symmetric A."""
+        x = np.array([1.0, 2.0])
+        A = np.array([[2.0, 1.0], [0.0, 2.0]])
+        b = np.array([1.0, 1.0])
+
+        with pytest.raises(ValueError, match="symmetric"):
+            quadratic_function(x, A, b)
+        with pytest.raises(ValueError, match="symmetric"):
+            compute_gradient(x, A, b)
+        with pytest.raises(ValueError, match="symmetric"):
+            quadratic_optimum(A, b)
+
+    def test_gradient_matches_finite_difference_for_symmetric_matrix(self):
+        """Analytic gradient agrees with finite differences for the accepted input class."""
+        x = np.array([0.7, -1.3])
+        A = np.array([[3.0, 0.5], [0.5, 2.0]])
+        b = np.array([1.0, -0.25])
+
+        analytic = compute_gradient(x, A, b)
+        step = 1e-6
+        finite_difference = np.array(
+            [
+                (
+                    quadratic_function(x + step * e, A, b)
+                    - quadratic_function(x - step * e, A, b)
+                )
+                / (2.0 * step)
+                for e in np.eye(len(x))
+            ]
+        )
+
+        np.testing.assert_allclose(analytic, finite_difference, rtol=1e-6, atol=1e-7)
+
 
 class TestOptimizationResult:
     """Test OptimizationResult dataclass."""
@@ -309,23 +343,31 @@ class TestSimulateTrajectory:
 
     def test_returns_dict_with_expected_keys(self):
         """Output dict has 'iterations' and 'objectives' keys."""
-        result = simulate_trajectory(step_size=0.1, max_iter=20, A=np.array([[1.0]]), b=np.array([1.0]))
+        result = simulate_trajectory(
+            step_size=0.1, max_iter=20, A=np.array([[1.0]]), b=np.array([1.0])
+        )
         assert "iterations" in result
         assert "objectives" in result
 
     def test_objectives_decrease_toward_optimum(self):
         """Trajectory converges — final objective below initial objective."""
-        result = simulate_trajectory(step_size=0.1, max_iter=50, A=np.array([[1.0]]), b=np.array([1.0]))
+        result = simulate_trajectory(
+            step_size=0.1, max_iter=50, A=np.array([[1.0]]), b=np.array([1.0])
+        )
         assert result["objectives"][-1] < result["objectives"][0]
 
     def test_iterations_and_objectives_same_length(self):
         """Iterations and objectives lists are parallel (same length)."""
-        result = simulate_trajectory(step_size=0.05, max_iter=30, A=np.array([[1.0]]), b=np.array([1.0]))
+        result = simulate_trajectory(
+            step_size=0.05, max_iter=30, A=np.array([[1.0]]), b=np.array([1.0])
+        )
         assert len(result["iterations"]) == len(result["objectives"])
 
     def test_iterations_are_sequential(self):
         """Iterations list is 0-based sequential integers."""
-        result = simulate_trajectory(step_size=0.1, max_iter=10, A=np.array([[1.0]]), b=np.array([1.0]))
+        result = simulate_trajectory(
+            step_size=0.1, max_iter=10, A=np.array([[1.0]]), b=np.array([1.0])
+        )
         iterations = result["iterations"]
         assert iterations[0] == 0
         for i in range(1, len(iterations)):

@@ -24,14 +24,16 @@ def to_dashboard_invariant(r) -> Invariant:
     )
 
 
-def build_dashboard(args, payload: dict, *, repo_root: Path = REPO_ROOT) -> InteractiveDashboard:
+def build_dashboard(
+    args, payload: dict, *, repo_root: Path = REPO_ROOT
+) -> InteractiveDashboard:
     """Build dashboard."""
     d = InteractiveDashboard(
         title="Optimization Exemplar — Interactive Convergence Suite",
         subtitle=(
             "Live gradient-descent diagnostics on the configurable "
             "quadratic f(x) = (1/2) x^T A x − b^T x. "
-            "Defaults read from manuscript/config.yaml; every knob is CLI-overridable."
+            "Defaults read from docs/manuscript/config.yaml; every knob is CLI-overridable."
         ),
         project_name="template_code_project",
         repo_root=repo_root,
@@ -54,8 +56,12 @@ def build_dashboard(args, payload: dict, *, repo_root: Path = REPO_ROOT) -> Inte
         }
     )
     d.set_payload(payload)
-    d.add_note("Stable step bound: 2/λ_max(A). Step sizes ≥ this bound are expected to diverge.")
-    d.add_note("Closed-form minimum: x* = A^{-1} b; f(x*) is reported in the hyperparameters block.")
+    d.add_note(
+        "Stable step bound: 2/λ_max(A). Step sizes ≥ this bound are expected to diverge."
+    )
+    d.add_note(
+        "Closed-form minimum: x* = A^{-1} b; f(x*) is reported in the hyperparameters block."
+    )
 
     d.add_dropdown(
         control_id="alpha_select",
@@ -76,7 +82,15 @@ def build_dashboard(args, payload: dict, *, repo_root: Path = REPO_ROOT) -> Inte
     )
 
     traj_traces = []
-    palette = ["#38bdf8", "#fb923c", "#a78bfa", "#22c55e", "#ef4444", "#facc15", "#06b6d4"]
+    palette = [
+        "#38bdf8",
+        "#fb923c",
+        "#a78bfa",
+        "#22c55e",
+        "#ef4444",
+        "#facc15",
+        "#06b6d4",
+    ]
     for i, (alpha_str, t) in enumerate(payload["trajectories"].items()):
         traj_traces.append(
             {
@@ -92,7 +106,9 @@ def build_dashboard(args, payload: dict, *, repo_root: Path = REPO_ROOT) -> Inte
         Panel(
             panel_id="convergence_trajectories",
             title="Objective vs iteration (per step size)",
-            description=("Stable α (< 2/λ_max(A)) → monotone descent to f(x*). α ≥ stable bound → divergence."),
+            description=(
+                "Stable α (< 2/λ_max(A)) → monotone descent to f(x*). α ≥ stable bound → divergence."
+            ),
             traces=traj_traces,
             layout={
                 "xaxis": {"title": "iteration"},
@@ -126,7 +142,10 @@ def build_dashboard(args, payload: dict, *, repo_root: Path = REPO_ROOT) -> Inte
                     "mode": "lines",
                     "name": "stable bound",
                     "x": [payload["stable_step_bound"], payload["stable_step_bound"]],
-                    "y": [0, max(sw["iterations"]) if sw["iterations"] else args.max_iter],
+                    "y": [
+                        0,
+                        max(sw["iterations"]) if sw["iterations"] else args.max_iter,
+                    ],
                     "line": {"color": "#94a3b8", "dash": "dot"},
                 },
             ],
@@ -233,7 +252,9 @@ Plotly.restyle(panelId, {x: [xs], y: [ys]}, [2]);
         Panel(
             panel_id="diagnostics",
             title="Stability diagnostics",
-            description=("Bar chart of A's eigenvalues with the stable-step bound 2/λ_max marked."),
+            description=(
+                "Bar chart of A's eigenvalues with the stable-step bound 2/λ_max marked."
+            ),
             traces=[
                 {
                     "type": "bar",

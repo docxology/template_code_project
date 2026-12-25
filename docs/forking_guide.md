@@ -40,7 +40,7 @@ add -f` it — `scripts/audit/check_tracked_all.py` blocks the push in
 
 This template is a **research-project skeleton**: pure-math `src/`,
 thin-orchestrator `scripts/`, real-data `tests/`, token-substituted
-`manuscript/`, and a 4-phase analysis → variables → render → copy pipeline.
+`docs/manuscript/`, and a 4-phase analysis → variables → render → copy pipeline.
 The included gradient-descent algorithm is throwaway scaffolding for the
 **transferable pattern**: every numeric in the manuscript is a
 `{{TOKEN}}` registered in one Python function and cross-checked by one
@@ -56,7 +56,7 @@ the short version:
 
 | Class | Examples | Action |
 |---|---|---|
-| REQUIRED — pipeline gate | `src/template_code_project/core/optimizer.py` and `core/invariants.py` (math primitives), all `tests/test_*.py`, `pyproject.toml`, `manuscript/config.yaml`, `manuscript/*.md`, `manuscript/references.bib`, `manuscript/preamble.md` | Keep them; the 90% coverage gate + LaTeX render depend on them |
+| REQUIRED — pipeline gate | `src/template_code_project/core/optimizer.py` and `core/invariants.py` (math primitives), all `tests/test_*.py`, `pyproject.toml`, `docs/manuscript/config.yaml`, `docs/manuscript/*.md`, `docs/manuscript/references.bib`, `docs/manuscript/preamble.md` | Keep them; the 90% coverage gate + LaTeX render depend on them |
 | REQUIRED — orchestration | `src/template_code_project/analysis/`, `src/template_code_project/figures/`, `src/template_code_project/dashboard/dashboard.py`, `src/template_code_project/core/manuscript_variables.py`, all `scripts/*.py` | May import `infrastructure.*`; exercised by the end-to-end pipeline run |
 | AESTHETIC | `docs/*.md`, `*/STYLE.md`, `*/PATTERNS.md`, `*/CONVENTIONS.md`, `*/AGENTS.md`, `*/README.md` | Drift detected only by `scripts/audit/check_template_drift.py` and audits; aspire to update them when code changes |
 
@@ -73,7 +73,7 @@ infrastructure-coupled code.
 ### 2. Update the manuscript variables
 `src/template_code_project/core/manuscript_variables.py::generate_variables()` is the **single
 function** that produces every numeric token referenced in
-`manuscript/*.md`. When you change the algorithm:
+`docs/manuscript/*.md`. When you change the algorithm:
 
 1. Add new tokens to `generate_variables()`.
 2. Reference them in your manuscript as `{{NEW_TOKEN}}`.

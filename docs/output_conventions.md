@@ -1,6 +1,6 @@
 # Output Directory Conventions
 
-The project-relative `output/` directory (`projects/templates/template_code_project/output/`) holds all generated artifacts from the analysis pipeline. This document describes its structure, regeneration process, and version-control policy.
+The project-relative `output/` directory (`output/`) holds all generated artifacts from the analysis pipeline. This document describes its structure, regeneration process, and version-control policy.
 
 ## Directory Purpose
 
@@ -8,7 +8,7 @@ The project-relative `output/` directory (`projects/templates/template_code_proj
 
 **Key principle:** The source of truth for all outputs is the combination of:
 - `src/template_code_project/core/optimizer.py` (pure mathematical logic)
-- `manuscript/config.yaml` (experiment parameters)
+- `docs/manuscript/config.yaml` (experiment parameters)
 - `scripts/optimization_analysis.py` (orchestration)
 - `scripts/z_generate_manuscript_variables.py` (token substitution)
 
@@ -47,18 +47,18 @@ If any artifact becomes corrupted or you change the analysis, follow this sequen
 
 1. **Clean (optional)**: Delete the entire `output/` directory to start fresh.
    ```bash
-   rm -rf projects/templates/template_code_project/output/
+   rm -rf output/
    ```
 
 2. **Run analysis pipeline** — generates figures, data, reports, dashboard, and registers figures.
    ```bash
-   uv run python projects/templates/template_code_project/scripts/optimization_analysis.py
+   uv run python scripts/optimization_analysis.py
    ```
    **Outputs**: `figures/`, `data/`, `reports/`, `citations/`, `manuscript/`
 
 3. **Hydrate manuscript variables** — substitutes `{{VARIABLE}}` tokens in all manuscript templates (strict: requires analysis CSV unless `--allow-draft`).
    ```bash
-   uv run python projects/templates/template_code_project/scripts/z_generate_manuscript_variables.py
+   uv run python scripts/z_generate_manuscript_variables.py
    ```
    **Outputs**: updates `output/manuscript/*.md` (resolved copies) and writes `output/data/manuscript_variables.json`
 
@@ -116,6 +116,6 @@ To add a new figure or data product:
 
 ## See Also
 
-- [`manuscript/AGENTS.md`](manuscript/AGENTS.md) — Manuscript modification protocol and token system
+- [`docs/manuscript/AGENTS.md`](docs/manuscript/AGENTS.md) — Manuscript modification protocol and token system
 - [`rendering_pipeline.md`](rendering_pipeline.md) — Full 4-phase pipeline description
 - [`syntax_guide.md`](syntax_guide.md) — Figure references and `{{VARIABLE}}` syntax

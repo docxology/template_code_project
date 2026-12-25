@@ -57,7 +57,7 @@ project, mirror these invariants — they are what the repo's gates enforce:
 | Thin-orchestrator: `scripts/` only I/O + orchestration, logic in `src/`/`infrastructure/` | [`architecture.md`](architecture.md), [`style_guide.md`](style_guide.md) | code review + `src/` infra-import grep |
 | Zero mocks: real data, `tmp_path`, `pytest-httpserver` | [`testing_philosophy.md`](testing_philosophy.md) | `scripts/audit/verify_no_mocks.py` |
 | ≥90% project coverage on `src/` | [`testing_philosophy.md`](testing_philosophy.md) | `--cov-fail-under=90` (canonical command below) |
-| `manuscript/config.yaml` is the single source of run policy | [`rendering_pipeline.md`](rendering_pipeline.md) | rendering infra |
+| `docs/manuscript/config.yaml` is the single source of run policy | [`rendering_pipeline.md`](rendering_pipeline.md) | rendering infra |
 | Deterministic outputs (fixed seeds); everything in `output/` regeneratable | [`output_conventions.md`](output_conventions.md) | reproducibility checks |
 
 **2. As a fork seed for a new project.** Minimum viable steps:
@@ -74,8 +74,8 @@ uv run python scripts/audit/copy_exemplar.py \
 cd "projects/working/$NEW"
 # 1. Rewrite src/ with your domain logic (keep the pure-function, infra-free shape)
 # 2. Replace tests/ — real-data tests, no mocks, drive src/ coverage ≥90%
-# 3. Edit manuscript/config.yaml (title, authors, thresholds) — the only policy knob
-# 4. Replace manuscript/*.md with your narrative; keep {{TOKEN}} + figure-label conventions
+# 3. Edit docs/manuscript/config.yaml (title, authors, thresholds) — the only policy knob
+# 4. Replace docs/manuscript/*.md with your narrative; keep {{TOKEN}} + figure-label conventions
 # 5. Point scripts/ at your src/ functions (thin orchestrators only)
 # Return to the template repository root for these qualified commands
 cd ../../..
@@ -107,20 +107,20 @@ These qualified commands run from the **monorepo root**.
 
 ```bash
 # Tests pass + coverage ≥90%
-uv run pytest projects/templates/template_code_project/tests/ \
+uv run pytest tests/ \
     --cov=projects/templates/template_code_project/src --cov-fail-under=90 -q
 
 # No mocks in tests/
-grep -r "unittest.mock\|MagicMock\|@patch" projects/templates/template_code_project/tests/ || echo "Clean"
+grep -r "unittest.mock\|MagicMock\|@patch" tests/ || echo "Clean"
 
 # src/ has no infrastructure imports
-grep -r "from infrastructure\|import infrastructure" projects/templates/template_code_project/src/ || echo "Clean"
+grep -r "from infrastructure\|import infrastructure" src/ || echo "Clean"
 ```
 
 ## See Also
 
 - [../AGENTS.md](../AGENTS.md) — Full project documentation (API reference, known issues, complete directory map)
 - [../README.md](../README.md) — Project quick start
-- [../manuscript/AGENTS.md](manuscript/AGENTS.md) — Manuscript directory rules and `{{VARIABLE}}` protocol
+- [docs/manuscript/AGENTS.md](docs/manuscript/AGENTS.md) — Manuscript directory rules and `{{VARIABLE}}` protocol
 - [output_conventions.md](output_conventions.md) — Output directory structure and regeneration
 - [Monorepo docs/](https://github.com/docxology/template/tree/main/docs/) — Repository-level documentation hub (measured file/subdirectory counts live in its generated `COUNTS.md`)

@@ -14,7 +14,7 @@ This project is explicitly designed to showcase the repository's three foundatio
 
 ## Manuscript Structure
 
-The `manuscript/` directory contains the raw markdown files that the renderer (`infrastructure/rendering/pdf_renderer.py`) transforms into the final academic PDF. These files are designed as a meta-narrative to demonstrate exactly how the repository executes:
+The `docs/manuscript/` directory contains the raw markdown files that the renderer (`infrastructure/rendering/pdf_renderer.py`) transforms into the final academic PDF. These files are designed as a meta-narrative to demonstrate exactly how the repository executes:
 
 - `00_abstract.md`: Abstract; build variables and CSV-backed prose via `scripts/z_generate_manuscript_variables.py`.
 - `01_introduction.md`: Introduction of the infrastructure pillars bridging to CI/CD files.
@@ -34,7 +34,7 @@ graph TD
 
     subgraph "Project Space (`projects/templates/template_code_project/`)"
         Script["scripts/optimization_analysis.py"]:::project
-        Manuscript["manuscript/*.md"]:::project
+        Manuscript["docs/manuscript/*.md"]:::project
     end
 
     subgraph "Template Ecosystem"
@@ -65,7 +65,7 @@ Experience the automated pipeline directly:
 
 ```bash
 # From repository root
-uv run python projects/templates/template_code_project/scripts/optimization_analysis.py
+uv run python scripts/optimization_analysis.py
 
 uv run python scripts/pipeline/stage_03_render.py --project templates/template_code_project
 

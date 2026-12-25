@@ -50,7 +50,10 @@ def validate_dashboard_payload(payload: Mapping[str, Any]) -> tuple[str, ...]:
         if not isinstance(values, list) or not values:
             issues.append(f"{key} must be a non-empty list")
             continue
-        if any(not isinstance(value, (int, float)) or math.isnan(float(value)) for value in values):
+        if any(
+            not isinstance(value, (int, float)) or math.isnan(float(value))
+            for value in values
+        ):
             issues.append(f"{key} contains a non-numeric or NaN value")
     for key in ("f_star", "condition_number", "stable_step_bound"):
         value = payload.get(key)
@@ -59,7 +62,10 @@ def validate_dashboard_payload(payload: Mapping[str, Any]) -> tuple[str, ...]:
     trajectories = payload.get("trajectories")
     if isinstance(trajectories, dict):
         for name, trajectory in trajectories.items():
-            if not isinstance(trajectory, dict) or not {"iterations", "objectives"} <= trajectory.keys():
+            if (
+                not isinstance(trajectory, dict)
+                or not {"iterations", "objectives"} <= trajectory.keys()
+            ):
                 issues.append(f"trajectory {name} is missing iterations/objectives")
             elif len(trajectory["iterations"]) != len(trajectory["objectives"]):
                 issues.append(f"trajectory {name} has mismatched vector lengths")
@@ -85,7 +91,7 @@ def validate_dashboard_payload(payload: Mapping[str, Any]) -> tuple[str, ...]:
 
 
 def load_yaml_defaults(_path: Path) -> ExperimentConfig:
-    """Load experiment defaults from ``manuscript/config.yaml``."""
+    """Load experiment defaults from ``docs/manuscript/config.yaml``."""
     return load_experiment_config(PROJECT_ROOT)
 
 
@@ -160,7 +166,9 @@ def compute_payload(args, *, sweep_runner=run_alpha_sweep) -> dict:
     }
     issues = validate_dashboard_payload(payload)
     if issues:
-        raise DashboardPayloadError("dashboard payload schema failed: " + "; ".join(issues))
+        raise DashboardPayloadError(
+            "dashboard payload schema failed: " + "; ".join(issues)
+        )
     return payload
 
 

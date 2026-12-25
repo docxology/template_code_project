@@ -10,7 +10,7 @@ The `scripts/` directory contains **Thin Orchestrators**. In the context of the 
 - **Integration examples**: Demonstrates how to use `src/` modules securely in research workflows.
 - **Automated figure generation**: Scripts generate publication-ready figures via `infrastructure.rendering`.
 - **Data export**: Structured data output for deterministic tracking.
-- **Declared analysis order**: `manuscript/config.yaml` selects optimization,
+- **Declared analysis order**: `docs/manuscript/config.yaml` selects optimization,
   benchmark, dashboard, API documentation, then manuscript variables.
   `z_generate_manuscript_variables.py` consumes the fresh optimization
   artifacts and runs last. Connector and provenance utilities are outside
@@ -92,7 +92,7 @@ main()
 
 Scripts use hardcoded parameters for reproducibility:
 
-- **Step sizes**. The compact convergence example reads `experiment.step_sizes` from `manuscript/config.yaml`. The same configuration supplies the iteration cap and the stability and benchmark grids.
+- **Step sizes**. The compact convergence example reads `experiment.step_sizes` from `docs/manuscript/config.yaml`. The same configuration supplies the iteration cap and the stability and benchmark grids.
 - **Initial point**: `[0.0]` for 1D optimization
 - **Plot settings**: 150 DPI, tight bounding box
 - **Output directories**: `output/figures/`, `output/data/`

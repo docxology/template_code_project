@@ -37,7 +37,7 @@ Falling below that floor fails the gate outright (`--cov-fail-under` enforces it
 
 ```bash
 uv run --no-sync --offline --project projects/templates/template_code_project \
-  python -m pytest projects/templates/template_code_project/tests/ -v --tb=short \
+  python -m pytest tests/ -v --tb=short \
   --cov=projects/templates/template_code_project/src --cov-fail-under=90
 ```
 
@@ -50,10 +50,10 @@ artifacts. This command does not also build the dashboard or hydrate manuscripts
 
 ```bash
 uv run --no-sync --offline --project projects/templates/template_code_project \
-  python projects/templates/template_code_project/scripts/optimization_analysis.py
+  python scripts/optimization_analysis.py
 ```
 
-**Outputs created under `projects/templates/template_code_project/output/`:**
+**Outputs created under `output/`:**
 - `figures/` — 6 PNG plots (convergence, stability, benchmarks)
 - `data/` — CSV and JSON results
 - `reports/` — generated analysis validation JSON
@@ -71,14 +71,14 @@ be prepared; see the [shared run surface](https://github.com/docxology/template/
 ./run.sh --pipeline --project templates/template_code_project --mode core
 ```
 
-Final PDF: `projects/templates/template_code_project/output/pdf/template_code_project_combined.pdf`
+Final PDF: `output/pdf/template_code_project_combined.pdf`
 
 ## View Results
 
-- **PDF manuscript**: open `projects/templates/template_code_project/output/pdf/template_code_project_combined.pdf`
-- **HTML dashboard**: open `projects/templates/template_code_project/output/web/dashboard.html` (via `scripts/build_dashboard.py`)
-- **Figures**: browse `projects/templates/template_code_project/output/figures/`
-- **Data**: `cat projects/templates/template_code_project/output/data/optimization_results.csv`
+- **PDF manuscript**: open `output/pdf/template_code_project_combined.pdf`
+- **HTML dashboard**: open `output/web/dashboard.html` (via `scripts/build_dashboard.py`)
+- **Figures**: browse `output/figures/`
+- **Data**: `cat output/data/optimization_results.csv`
 
 ## Common Next Steps
 
@@ -100,9 +100,9 @@ select the own environment; render/copy rows use the prepared Root environment.
 
 | Task | Command |
 |---|---|
-| Run tests | `uv run --no-sync --offline --project projects/templates/template_code_project python -m pytest projects/templates/template_code_project/tests/ -v` |
-| Run analysis | `uv run --no-sync --offline --project projects/templates/template_code_project python projects/templates/template_code_project/scripts/optimization_analysis.py` |
-| Hydrate manuscript variables | `uv run --no-sync --offline --project projects/templates/template_code_project python projects/templates/template_code_project/scripts/z_generate_manuscript_variables.py` (strict; requires analysis CSV; add `--allow-draft` for early drafts) |
+| Run tests | `uv run --no-sync --offline --project projects/templates/template_code_project python -m pytest tests/ -v` |
+| Run analysis | `uv run --no-sync --offline --project projects/templates/template_code_project python scripts/optimization_analysis.py` |
+| Hydrate manuscript variables | `uv run --no-sync --offline --project projects/templates/template_code_project python scripts/z_generate_manuscript_variables.py` (strict; requires analysis CSV; add `--allow-draft` for early drafts) |
 | Root render PDF | `uv run --no-sync --offline python scripts/pipeline/stage_03_render.py --project templates/template_code_project` |
 | Root copy final deliverables | `uv run --no-sync --offline python scripts/pipeline/stage_05_copy.py --project templates/template_code_project` |
 | Output custody | Canonical project outputs and copied deliverables can be tracked publication evidence. Preserve retained snapshots and immutable receipts; do not use blanket output deletion as setup. |

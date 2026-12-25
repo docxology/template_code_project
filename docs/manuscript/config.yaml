@@ -2,7 +2,7 @@
 # Comprehensive research project demonstrating advanced optimization algorithms
 # This file serves as a meta-artifact linking the prose of the manuscript to the execution
 # layer. It is loaded by `yaml.safe_load` inside `infrastructure/rendering/_pdf_title_page_config.py`
-# (manuscript metadata) and `projects/templates/template_code_project/scripts/z_generate_manuscript_variables.py`
+# (manuscript metadata) and `scripts/z_generate_manuscript_variables.py`
 # (experiment parameters).
 
 # Consumed by: `infrastructure/rendering/pdf_renderer.py` and `infrastructure/reporting/pipeline_report_model.py`

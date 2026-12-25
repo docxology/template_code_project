@@ -10,7 +10,7 @@ single experiment-configuration loader:
 * :mod:`template_code_project.core.sweeps` — shared α-sweep and
   stability-matrix helpers for figures, dashboard, and invariants.
 * :mod:`template_code_project.core.experiment_config` — single typed
-  loader for ``manuscript/config.yaml`` → ``experiment:``.
+  loader for ``docs/manuscript/config.yaml`` → ``experiment:``.
 * :mod:`template_code_project.core.project_paths` — project-root and
   output-directory resolution shared by analysis, figures, dashboard.
 * :mod:`template_code_project.core.benchmark_support` — deterministic
