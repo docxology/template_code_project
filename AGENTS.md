@@ -46,7 +46,7 @@ A research project exemplifying mathematical optimization algorithms with rigoro
 
 Double publish (Zenodo + GitHub) via `scripts/publish/publish_project_release.py`. Manuscript config enables transmission bookends, steganography profile documentation, and metadata-driven deposit filenames (`Author_2026_Convergence_{hash8}.pdf` — local working PDF remains `template_code_project_combined.pdf`).
 
-Current release/DOI records are generated from `manuscript/config.yaml`, `CITATION.cff`, `.zenodo.json`, GitHub, and Zenodo into [monorepo publication records](https://github.com/docxology/template/blob/main/docs/_generated/publication_records.md). Do not copy per-version DOI rows here.
+Current release/DOI records are generated from `docs/manuscript/config.yaml`, `CITATION.cff`, `.zenodo.json`, GitHub, and Zenodo into [monorepo publication records](https://github.com/docxology/template/blob/main/docs/_generated/publication_records.md). Do not copy per-version DOI rows here.
 
 Workflow reference (monorepo): [Publishing guide](https://github.com/docxology/template/blob/main/docs/guides/publishing-guide.md) (transmission bookends + deposit filename sections) · [Publishing module reference](https://github.com/docxology/template/blob/main/infrastructure/publishing/README.md) · [Archival targets](https://github.com/docxology/template/blob/main/docs/maintenance/archival-targets.md). Render/stego path: [`docs/rendering_pipeline.md`](docs/rendering_pipeline.md).
 

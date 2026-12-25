@@ -36,14 +36,18 @@ class OptimizationResult:
     termination_reason: str = "unknown"
 
 
-def _objective_value(objective_func: Callable[[np.ndarray], float], x: np.ndarray) -> float:
+def _objective_value(
+    objective_func: Callable[[np.ndarray], float], x: np.ndarray
+) -> float:
     """Evaluate an objective and require a scalar numeric return value."""
     try:
         value = np.asarray(objective_func(x), dtype=float)
     except (TypeError, ValueError) as exc:
         raise ValueError("objective_func must return a numeric scalar") from exc
     if value.ndim != 0:
-        raise ValueError(f"objective_func must return a scalar, got shape {value.shape}")
+        raise ValueError(
+            f"objective_func must return a scalar, got shape {value.shape}"
+        )
     return float(value)
 
 
@@ -57,7 +61,9 @@ def _gradient_value(
     except (TypeError, ValueError) as exc:
         raise ValueError("gradient_func must return a numeric array") from exc
     if gradient.shape != x.shape:
-        raise ValueError(f"gradient_func must return shape {x.shape}, got {gradient.shape}")
+        raise ValueError(
+            f"gradient_func must return shape {x.shape}, got {gradient.shape}"
+        )
     return gradient
 
 
@@ -90,7 +96,11 @@ def _validate_quadratic_inputs(
         Tuple (x, A, b) as float64 arrays with defaults applied.
 
     Raises:
-        ValueError: If A or b shapes are incompatible with x.
+        ValueError: If A or b shapes are incompatible with x, or if A is not
+            symmetric. The objective is f(x) = 1/2 x^T A x - b^T x, whose
+            gradient is 1/2 (A + A^T) x - b; the helper uses A x - b, so A is
+            required to be symmetric for the analytic gradient and the
+            closed-form optimum to match the objective.
     """
     x = np.asarray(x, dtype=float)
     if x.ndim != 1:
@@ -105,6 +115,11 @@ def _validate_quadratic_inputs(
         A = np.asarray(A, dtype=float)
         if A.shape != (n, n):
             raise ValueError(f"A must be {n}x{n}, got {A.shape}")
+        if not np.allclose(A, A.T, rtol=1e-10, atol=1e-12):
+            raise ValueError(
+                "A must be symmetric for the quadratic objective "
+                "f(x) = 1/2 x^T A x - b^T x; got an asymmetric matrix"
+            )
 
     if b is None:
         b = np.ones(n)
@@ -116,8 +131,14 @@ def _validate_quadratic_inputs(
     return x, A, b
 
 
-def quadratic_function(x: np.ndarray, A: np.ndarray | None = None, b: np.ndarray | None = None) -> float:
-    """Evaluate f(x) = (1/2) x^T A x - b^T x. A defaults to identity, b to ones."""
+def quadratic_function(
+    x: np.ndarray, A: np.ndarray | None = None, b: np.ndarray | None = None
+) -> float:
+    """Evaluate f(x) = (1/2) x^T A x - b^T x. A defaults to identity, b to ones.
+
+    ``A`` must be symmetric; a nonsymmetric matrix raises ``ValueError`` so the
+    objective, gradient, and closed-form optimum describe the same problem.
+    """
     x, A, b = _validate_quadratic_inputs(x, A, b)
 
     # f(x) = (1/2) x^T A x - b^T x
@@ -127,8 +148,13 @@ def quadratic_function(x: np.ndarray, A: np.ndarray | None = None, b: np.ndarray
     return float(quadratic_term - linear_term)
 
 
-def compute_gradient(x: np.ndarray, A: np.ndarray | None = None, b: np.ndarray | None = None) -> np.ndarray:
-    """Compute ∇f(x) = A x - b for the quadratic objective. A defaults to identity, b to ones."""
+def compute_gradient(
+    x: np.ndarray, A: np.ndarray | None = None, b: np.ndarray | None = None
+) -> np.ndarray:
+    """Compute ∇f(x) = A x - b for the quadratic objective. A defaults to identity, b to ones.
+
+    ``A`` must be symmetric; a nonsymmetric matrix raises ``ValueError``.
+    """
     x, A, b = _validate_quadratic_inputs(x, A, b)
 
     # ∇f(x) = A x - b
@@ -185,7 +211,9 @@ def gradient_descent(
     termination_reason = "max_iterations"
     initial_objective = _objective_value(objective_func, x)
     if not np.isfinite(initial_objective):
-        raise ValueError(f"objective_func must return a finite scalar at initial_point, got {initial_objective}")
+        raise ValueError(
+            f"objective_func must return a finite scalar at initial_point, got {initial_objective}"
+        )
     objective_history = [initial_objective]  # Track initial objective value
 
     logger.debug(f"Starting gradient descent with x0={x}, step_size={step_size}")
@@ -196,30 +224,43 @@ def gradient_descent(
 
         if not np.isfinite(grad_norm):
             termination_reason = "non_finite"
-            logger.warning("Stopping gradient descent at iteration %d: non-finite gradient", iteration)
+            logger.warning(
+                "Stopping gradient descent at iteration %d: non-finite gradient",
+                iteration,
+            )
             break
 
         if verbose and iteration % 100 == 0:
             obj_val = objective_history[-1]
-            logger.info(f"Iteration {iteration}: x={x}, f(x)={obj_val:.6f}, ||∇f||={grad_norm:.6f}")
+            logger.info(
+                f"Iteration {iteration}: x={x}, f(x)={obj_val:.6f}, ||∇f||={grad_norm:.6f}"
+            )
 
         if grad_norm < tolerance:
             converged = True
             termination_reason = "converged"
-            logger.debug(f"Converged at iteration {iteration} with ||∇f||={grad_norm:.2e}")
+            logger.debug(
+                f"Converged at iteration {iteration} with ||∇f||={grad_norm:.2e}"
+            )
             break
 
         # Update: x = x - step_size * ∇f(x)
         candidate = x - step_size * grad
         if not np.all(np.isfinite(candidate)):
             termination_reason = "non_finite"
-            logger.warning("Stopping gradient descent at iteration %d: non-finite update", iteration)
+            logger.warning(
+                "Stopping gradient descent at iteration %d: non-finite update",
+                iteration,
+            )
             break
 
         candidate_objective = _objective_value(objective_func, candidate)
         if not np.isfinite(candidate_objective):
             termination_reason = "non_finite"
-            logger.warning("Stopping gradient descent at iteration %d: non-finite objective", iteration + 1)
+            logger.warning(
+                "Stopping gradient descent at iteration %d: non-finite objective",
+                iteration + 1,
+            )
             break
 
         x = candidate
@@ -261,7 +302,11 @@ def quadratic_optimum(
     A: np.ndarray | None = None,
     b: np.ndarray | None = None,
 ) -> tuple[np.ndarray, float]:
-    """Return (x*, f*) for f(x) = ½ xᵀ A x − bᵀ x."""
+    """Return (x*, f*) for f(x) = ½ xᵀ A x − bᵀ x.
+
+    ``A`` must be symmetric and invertible; a nonsymmetric matrix raises
+    ``ValueError``.
+    """
     n = 1 if A is None else np.asarray(A, dtype=float).shape[0]
     x_ref = np.zeros(n, dtype=float)
     _, A_arr, b_arr = _validate_quadratic_inputs(x_ref, A, b)
@@ -348,6 +393,8 @@ def simulate_trajectory(
         verbose=False,
     )
     return {
-        "iterations": list(range(len(result.objective_history))) if result.objective_history else [],
+        "iterations": list(range(len(result.objective_history)))
+        if result.objective_history
+        else [],
         "objectives": result.objective_history if result.objective_history else [],
     }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Provenance DAG recording stage.
 
-Reads the ``provenance:`` block from ``manuscript/config.yaml`` and, when
+Reads the ``provenance:`` block from ``docs/manuscript/config.yaml`` and, when
 enabled, records a provenance node for the current pipeline run to the
 content-addressed DAG store via the shared ``infrastructure.provenance``
 store — the same store class every other provenance-recording surface in
@@ -38,7 +38,9 @@ def main() -> int:
     cfg = load_provenance_config(PROJECT_DIR)
 
     if not cfg.enabled:
-        logger.info("[skip] provenance disabled in config — set provenance.enabled: true to record")
+        logger.info(
+            "[skip] provenance disabled in config — set provenance.enabled: true to record"
+        )
         return 0
 
     store_path = cfg.dag_path(PROJECT_DIR)

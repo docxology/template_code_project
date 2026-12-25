@@ -1,17 +1,22 @@
 <!DOCTYPE html>
-<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.10.1" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>03_results.md.web</title>
+  <meta name="author" content="Daniel Ari Friedman" />
+  <meta name="description" content="Theoretical Bounds and Empirical Performance in Quadratic Minimization" />
+  <title>Convergence Analysis of Gradient Descent Optimization</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
     */
     html {
       color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -34,30 +39,11 @@
         font-size: 1.8em;
       }
     }
-    @media print {
-      html {
-        background-color: white;
-      }
-      body {
-        background-color: transparent;
-        color: black;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }
     p {
       margin: 1em 0;
     }
-    a {
-      color: #1a1a1a;
-    }
-    a:visited {
-      color: #1a1a1a;
+    a, a:visited {
+      color: inherit;
     }
     img {
       max-width: 100%;
@@ -86,8 +72,11 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid #e6e6e6;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
       color: #606060;
+      color: light-dark(#606060, #b6b6b6);
     }
     code {
       white-space: pre-wrap;
@@ -111,7 +100,7 @@
     }
     hr {
       border: none;
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       height: 1px;
       margin: 1em 0;
     }
@@ -128,11 +117,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid #1a1a1a;
-      border-bottom: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
     }
     th {
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -154,7 +143,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -171,12 +187,168 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-  </style>
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode, :not(pre) > code.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+    /* CSS for citations */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+    }
+    .hanging-indent div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }  </style>
   <script data-template-mathjax-config>
 window.MathJax = window.MathJax || {};
 window.MathJax.chtml = Object.assign({}, window.MathJax.chtml, {
   fontURL: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-newcm-font@4.0.0/chtml/woff2",
   dynamicPrefix: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-newcm-font@4.0.0/chtml/dynamic"
+});
+var templateMathOutput = window.MathJax.output || {};
+window.MathJax.output = Object.assign({}, templateMathOutput, {
+  displayOverflow: "scroll",
+  linebreaks: Object.assign({}, templateMathOutput.linebreaks, {
+    inline: false,
+    width: "100%",
+    lineleading: 0.5
+  })
+});
+var templateMathOptions = window.MathJax.options || {};
+window.MathJax.options = Object.assign({}, templateMathOptions, {
+  renderActions: Object.assign({}, templateMathOptions.renderActions, {
+    // Use the documented find action/MathItem extension point. MathJax 4.0.0's
+    // default finder spreads every DOM text run into push() arguments, exceeding
+    // the browser argument stack on large books even with very little math.
+    find: [10, function (doc) {
+      if (doc.processed.isSet("findMath")) return;
+      var adaptor = doc.adaptor;
+      adaptor.document = doc.document;
+      var containers = adaptor.getElements(
+        doc.options.elements || [adaptor.body(doc.document)], doc.document
+      );
+      // Retain the pinned HTMLDocument.findPosition source offsets/order
+      // (MathJax-src 4.0.0, ts/handlers/html/HTMLDocument.ts, Apache-2.0).
+      function position(nodes, item, location, delim) {
+        var parts = nodes[item.n];
+        var index = location.n;
+        var order = item.n;
+        var increment = 1 / (parts.length || 1);
+        for (var part of parts) {
+          if (index <= part[1] && adaptor.kind(part[0]) === "#text") {
+            return {i: order, node: part[0], n: Math.max(index, 0), delim: delim};
+          }
+          index -= part[1];
+          order += increment;
+        }
+        return {node: null, n: 0, delim: delim};
+      }
+      for (var jax of doc.inputJax) {
+        var list = new doc.options.MathList();
+        if (jax.processStrings) {
+          var strings = [];
+          var nodes = [];
+          for (var container of containers) {
+            var found = doc.domStrings.find(container);
+            // Append individually: neither DOM size nor expression count becomes
+            // a function argument count. Keep the scanner's complete run mapping.
+            for (var string of found[0]) strings.push(string);
+            for (var nodeList of found[1]) nodes.push(nodeList);
+          }
+          for (var item of jax.findMath(strings)) {
+            list.push(new doc.options.MathItem(
+              item.math, jax, item.display,
+              position(nodes, item, item.start, item.open),
+              position(nodes, item, item.end, item.close)
+            ));
+          }
+        } else {
+          for (var container of containers) {
+            for (var item of jax.findMath(container)) {
+              list.push(new doc.options.MathItem(
+                item.math, jax, item.display, item.start, item.end
+              ));
+            }
+          }
+        }
+        doc.math.merge(list);
+      }
+      doc.processed.set("findMath");
+    }, "", false]
+  })
 });
 window.normalizeTemplateMathJaxAria = function () {
   document.querySelectorAll("mjx-speech[aria-roledescription]").forEach(function (node) {
@@ -188,122 +360,567 @@ window.normalizeTemplateMathJaxAria = function () {
 };
 window.MathJax.startup = Object.assign({}, window.MathJax.startup, {
   ready: function () {
+    var measuredWidth = document.documentElement.clientWidth;
+    var reflowQueued = false;
     window.MathJax.startup.defaultReady();
-    window.MathJax.startup.promise.then(window.normalizeTemplateMathJaxAria);
+    window.templateMathJaxReflowPromise = window.MathJax.startup.promise.then(
+      window.normalizeTemplateMathJaxAria
+    );
+    function reflowDisplayMath() {
+      if (reflowQueued || document.documentElement.clientWidth === measuredWidth) return;
+      reflowQueued = true;
+      window.templateMathJaxReflowPromise = window.templateMathJaxReflowPromise
+        .catch(function () { /* A later resize may retry a failed render. */ })
+        .then(async function () {
+          var width = document.documentElement.clientWidth;
+          try {
+            // MathJax 4 MathItem.STATE.METRICS = 110. Restart from metrics
+            // after a viewport change rather than retaining old container widths.
+            await window.MathJax.startup.document.rerenderPromise(110);
+            window.normalizeTemplateMathJaxAria();
+            window.templateMathJaxReflowError = null;
+          } catch (error) {
+            window.templateMathJaxReflowError = String(error);
+            console.error("MathJax viewport reflow failed", error);
+            throw error;
+          } finally {
+            measuredWidth = width;
+            reflowQueued = false;
+          }
+        })
+        .then(reflowDisplayMath);
+      // Keep failure observable to callers without an unhandled rejection.
+      window.templateMathJaxReflowPromise.catch(function () {});
+    }
+    window.addEventListener("resize", reflowDisplayMath);
+    // Also cover a resize that happened during the initial asynchronous render.
+    window.templateMathJaxReflowPromise.then(reflowDisplayMath);
   }
 });
 </script>
 <script defer=""
-  src="https://cdn.jsdelivr.net/npm/mathjax@4.0.0/tex-chtml.js"
-  type="text/javascript" integrity="sha384-2BWc4dVaHADUocwKrUrK9u3iDwHxVMKXWEcoRmUkXYSFKhAsgVAYClu9ydNuo5Oz" crossorigin="anonymous"></script>
+  type="text/javascript" src="https://cdn.jsdelivr.net/npm/mathjax@4.0.0/tex-chtml.js" integrity="sha384-2BWc4dVaHADUocwKrUrK9u3iDwHxVMKXWEcoRmUkXYSFKhAsgVAYClu9ydNuo5Oz" crossorigin="anonymous"></script>
 
 <link data-template-favicon rel="icon" href="favicon.ico">
+
+<style>
+:root {
+  --brand-1: #5b6ee0;
+  --web-bg: #f8f8f8;
+  --web-surface: #ffffff;
+  --web-text: #2c3e50;
+  --web-border: #bdc3c7;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --brand-1: #7e8ce8;
+    --web-bg: #0f1420;
+    --web-surface: #161c2b;
+    --web-text: #e6eaf2;
+    --web-border: #2a3447;
+  }
+}
+.theorem-box {
+  border-left: 4px solid var(--brand-1);
+  background: var(--web-surface);
+  padding: 0.6em 1em;
+  margin: 1.1em 0;
+  border-radius: 0 4px 4px 0;
+}
+.theorem-box.definition { border-left-style: dashed; }
+.theorem-box > p:first-child { margin-top: 0; }
+.theorem-box > p:last-child { margin-bottom: 0; }
+.figure-long-description {
+  border: 1px solid var(--web-border);
+  border-radius: 4px;
+  margin-block: 0.75rem;
+  padding: 0.5rem 0.75rem;
+}
+.figure-long-description > summary { cursor: pointer; font-weight: 700; }
+.figure-long-description > p { max-width: 80ch; overflow-wrap: anywhere; }
+.figure-exact-values { max-width: 80ch; overflow-wrap: anywhere; }
+code { overflow-wrap: anywhere; word-break: break-word; }
+pre {
+  max-width: 100%;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+pre code { overflow-wrap: inherit; white-space: inherit; word-break: inherit; }
+div.sourceCode { max-width: 100%; overflow: visible; }
+pre.sourceCode { background: #2c3e50; color: #ecf0f1; }
+pre.sourceCode code,
+pre.sourceCode code span { color: inherit; }
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.math.inline {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0;
+  overflow-x: auto;
+  vertical-align: middle;
+}
+mjx-container[display="true"] { max-width: 100%; overflow-x: auto; }
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-gutter: stable;
+}
+.table-scroll:focus-visible {
+  outline: 3px solid var(--brand-1);
+  outline-offset: 3px;
+}
+.table-scroll > table { margin-block: 0; display: table; min-width: 100%; width: 100%; }
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  max-width: 100%;
+}
+
+body {
+  font-family: 'Liberation Serif', 'Times New Roman', serif;
+  line-height: 1.6;
+  width: min(100%, 800px);
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+  background-color: #f8f8f8;
+  color: #1a1a1a;
+  overflow-wrap: break-word;
+}
+
+main,
+nav,
+section,
+article,
+figure,
+figcaption {
+  min-width: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  padding: 0.65rem 0.9rem;
+  transform: translateY(-120%);
+  background-color: #1a1a1a;
+  color: #ffffff;
+  font-family: sans-serif;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.skip-link:visited {
+  color: #ffffff;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+@media (max-width: 600px) {
+  body {
+    width: 100%;
+    max-width: 100%;
+    padding: 16px;
+  }
+
+  figure img {
+    width: 100% !important;
+  }
+
+  .table-scroll > table {
+    table-layout: fixed;
+    width: 100%;
+  }
+
+  th, td {
+    padding: 4px 5px;
+    font-size: 0.85em;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  th code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
+
+@media (max-width: 800px) {
+  body {
+    width: 100%;
+    max-width: 100vw;
+    margin: 0 auto;
+  }
+}
+
+@media screen and (max-width: 800px) {
+  /* Keep resized figures proportional when the reading column constrains their width. */
+  figure img:not(table img) {
+    height: auto !important;
+  }
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: #2c3e50;
+  border-bottom: 2px solid #3498db;
+  padding-bottom: 5px;
+  overflow-wrap: anywhere;
+}
+
+code {
+  background-color: #ecf0f1;
+  padding: 2px 4px;
+  border-radius: 3px;
+  font-family: 'Liberation Mono', 'Courier New', monospace;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+pre {
+  background-color: #2c3e50;
+  color: #ecf0f1;
+  padding: 15px;
+  border-radius: 5px;
+  max-width: 100%;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+pre code {
+  background-color: transparent;
+  padding: 0;
+  border-radius: 0;
+  overflow-wrap: inherit;
+  white-space: inherit;
+  word-break: inherit;
+}
+
+div.sourceCode {
+  max-width: 100%;
+  overflow: visible;
+}
+
+pre.sourceCode {
+  background: #2c3e50;
+  color: #ecf0f1;
+}
+
+pre.sourceCode code,
+pre.sourceCode code span {
+  color: inherit;
+}
+
+pre > code.sourceCode {
+  white-space: pre-wrap;
+}
+
+pre > code.sourceCode > span {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 20px 0;
+}
+
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-gutter: stable;
+}
+
+.table-scroll:focus-visible {
+  outline: 3px solid #1f6f8b;
+  outline-offset: 3px;
+}
+
+.table-scroll > table {
+  margin-block: 0;
+  display: table;
+  min-width: 100%;
+  width: 100%;
+}
+
+figure {
+  max-width: 100%;
+  margin: 1.5rem 0;
+}
+
+th, td {
+  border: 1px solid #bdc3c7;
+  padding: 8px;
+  text-align: left;
+}
+
+th {
+  background-color: #1f6f8b;
+  color: white;
+}
+
+/* Preserve a complete inline-code header within the table's scroll region. */
+th code {
+  color: inherit;
+  background-color: transparent;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid #bdc3c7;
+  border-radius: 5px;
+  margin: 20px 0;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+a {
+  color: #b91c1c;
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.14em;
+  overflow-wrap: anywhere;
+}
+
+a:visited {
+  color: #8f1d1d;
+}
+
+a:hover {
+  text-decoration-thickness: 0.14em;
+}
+
+a:focus-visible {
+  outline: 3px solid #1f6f8b;
+  outline-offset: 3px;
+}
+
+.toc {
+  background-color: #ecf0f1;
+  padding: 20px;
+  border-radius: 5px;
+  margin-bottom: 30px;
+}
+
+.toc a,
+#TOC a {
+  color: #b91c1c;
+  display: inline-block;
+  min-height: 28px;
+  line-height: 1.5;
+  padding-block: 2px;
+}
+
+.toc li,
+#TOC li {
+  margin-block: 1px;
+}
+
+.math {
+  text-align: center;
+  margin: 20px 0;
+  font-size: 1.1em;
+}
+
+.math.inline {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0;
+  overflow-x: auto;
+  vertical-align: middle;
+}
+
+mjx-container[display="true"] {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+
+.figure {
+  text-align: center;
+  margin: 30px 0;
+}
+
+.figure img {
+  max-width: 100%;
+  height: auto;
+  border: 2px solid #3498db;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+/* A reading column keeps prose comfortable, but dense scientific figures need
+   a larger inspection surface.  The rendered image remains responsive and the
+   explicit link opens its source-resolution asset without changing the PDF. */
+.figure-full-size-link {
+  color: inherit;
+  display: block;
+  max-width: 100%;
+  text-align: center;
+}
+
+.figure-full-size-link img {
+  cursor: zoom-in;
+  margin-bottom: 0.45rem;
+}
+
+.figure-full-size-label {
+  color: #1f6f8b;
+  display: inline-block;
+  font-family: sans-serif;
+  font-size: 0.875rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+  text-decoration: underline;
+  text-underline-offset: 0.14em;
+}
+
+.figure-full-size-link:focus-visible {
+  outline: 3px solid #1f6f8b;
+  outline-offset: 4px;
+}
+
+@media (min-width: 1000px) {
+  /* Wide figure links stay within the viewport but extend beyond the prose
+     column. Do not clip their labels at the narrower body boundary. */
+  .figure-full-size-link {
+    left: 50%;
+    max-width: none;
+    position: relative;
+    transform: translateX(-50%);
+    width: min(1080px, calc(100vw - 3rem));
+  }
+}
+
+.figure-caption {
+  font-style: italic;
+  color: #4b5563;
+  margin-top: 10px;
+  text-align: center;
+}
+
+.figure-long-description,
+.figure-exact-values {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+</style>
+<script data-template-source-font-loader src="assets/source-web-fonts.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="sec:results">Results</h1>
-<p>This section presents the experimental results from the gradient
-descent optimization study, including convergence analysis and
-performance comparisons. Every table, figure, and quantitative assertion
-in this section was compiled autonomously by the template’s
-<code>infrastructure.reporting</code> subsystem executing the <a
-href="https://github.com/docxology/template/blob/main/projects/templates/template_code_project/scripts/optimization_analysis.py">optimization
-analysis script</a>. No manual transcription was permitted.</p>
-<h2 id="convergence-analysis">Convergence Analysis</h2>
-<h3 id="convergence-trajectories">Convergence Trajectories</h3>
-<p><span class="citation"
-data-cites="fig:convergence">[@fig:convergence]</span> illustrates the
-convergence behavior of gradient descent for different step sizes,
-starting from the initial point <span class="math inline">\(x_0 =
-0\)</span>. The algorithm iteratively updates the solution using the
-rule <span class="math inline">\(x_{k+1} = x_k - \alpha \nabla
-f(x_k)\)</span>.</p>
+<h1 data-number="4" id="sec:results"><span
+class="header-section-number">4</span> Results</h1>
+<p>The results come from <code>scripts/optimization_analysis.py</code>
+and are read from its CSV, figures, and JSON reports. The manuscript
+inserts the quantitative tables and summaries during hydration.</p>
+<h2 data-number="4.1" id="convergence-analysis-1"><span
+class="header-section-number">4.1</span> Convergence Analysis</h2>
+<h3 data-number="4.1.1" id="convergence-trajectories"><span
+class="header-section-number">4.1.1</span> Convergence Trajectories</h3>
+<p>fig. <a href="#fig:convergence">1</a> compares gradient-descent
+trajectories from the configured initial point <span
+class="math inline">\(x_0 = 0.0\)</span>. The plotted objective
+histories come from the same <code>gradient_descent()</code> runs listed
+in tbl. <a href="#tbl:opt_results">1</a>. The update is <span
+class="math inline">\(x_{k+1} = x_k - \alpha \nabla f(x_k)\)</span>.</p>
 <figure id="fig:convergence">
-<img src="../figures/convergence_plot.png"
-alt="Objective value f(x_k)=tfrac12x_k^2 - x_k versus iteration k for gradient descent at six step sizes (legend colours follow the agency taxonomy in [@sec:methodology] : blue = conservative, green = near-optimal, orange = aggressive, red =…" />
-<figcaption>Objective value <span
-class="math inline">\(f(x_k)=\tfrac{1}{2}x_k^2 - x_k\)</span> versus
-iteration <span class="math inline">\(k\)</span> for gradient descent at
-six step sizes (legend colours follow the agency taxonomy in <span
-class="citation" data-cites="sec:methodology">[@sec:methodology]</span>:
-blue = conservative, green = near-optimal, orange = aggressive, red =
-divergent). Trajectories are produced by
-<code>simulate_trajectory()</code> in <code>src/optimizer.py</code>,
-which calls the same <code>gradient_descent()</code> used in <span
-class="citation" data-cites="tbl:opt_results">[@tbl:opt_results]</span>;
-the upper bound on the y-axis clips the divergent <span
-class="math inline">\(\alpha=2.5\)</span> curve so that stable
-trajectories remain visible. Dashed grey reference line marks the
-analytic optimum <span class="math inline">\(f(x^\ast)=-0.5\)</span>.
-Fastest configuration in this experiment: <span
-class="math inline">\(\alpha=1.0\)</span> converges in 1
-iteration(s).</figcaption>
+<a class="figure-full-size-link" href="../figures/convergence_plot.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 1, Objective value f(x_k) versus iteration k at 4 configured step sizes."><img src="../figures/convergence_plot.png"
+alt="Objective value over iterations for each declared step size; lower curves indicate faster convergence." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
+<figcaption>Figure 1: Objective value <span
+class="math inline">\(f(x_k)\)</span> versus iteration <span
+class="math inline">\(k\)</span> at 4 configured step sizes. The y-axis
+limits keep the contracting trajectories visible. The dashed reference
+marks the analytic optimum <span
+class="math inline">\(f(x^\ast)=-0.5\)</span>.</figcaption>
 </figure>
-<p><strong>Key observations from <span class="citation"
-data-cites="fig:convergence">[@fig:convergence]</span>:</strong></p>
+<p><strong>Key observations from fig. <a
+href="#fig:convergence">1</a>:</strong></p>
 <ol type="1">
-<li><strong>Step size impact</strong>: Larger step sizes exhibit faster
-initial progress; <span class="math inline">\(\alpha = 1.0\)</span>
-converges in 1 iteration(s)</li>
-<li><strong>Agency categories</strong>: Conservative (<span
-class="math inline">\(\alpha &lt; 0.3\)</span>; in this grid <span
-class="math inline">\(\alpha = 0.01, 0.1\)</span>), near-optimal (<span
-class="math inline">\(0.3 \leq \alpha \leq 1.0\)</span>), aggressive
-(<span class="math inline">\(1 &lt; \alpha &lt; 2\)</span>), and
-divergent (<span class="math inline">\(\alpha \geq 2\)</span>)</li>
-<li><strong>Stability boundary</strong>: The critical threshold is <span
-class="math inline">\(\alpha = 2\)</span> for this unit-Hessian problem;
-<span class="math inline">\(\alpha &lt; 2\)</span> converges, <span
-class="math inline">\(\alpha \geq 2\)</span> diverges</li>
+<li><strong>Fastest termination</strong>. The row for <span
+class="math inline">\(\alpha=1.0\)</span> records 1 iteration(s).
+tbl. <a href="#tbl:opt_results">1</a> gives the convergence flag and
+reason for every termination.</li>
+<li><strong>Agency categories</strong>. The grid samples conservative
+(<span class="math inline">\(\alpha&lt;0.3\)</span>), near-optimal
+(<span class="math inline">\(0.3\leq\alpha\leq1\)</span>), aggressive
+(<span class="math inline">\(1&lt;\alpha&lt;2\)</span>), and unstable
+(<span class="math inline">\(\alpha\geq2\)</span>) settings.</li>
+<li><strong>Stability boundary</strong>. On the unit Hessian, <span
+class="math inline">\(0&lt;\alpha&lt;2\)</span> contracts. At <span
+class="math inline">\(\alpha=2\)</span> a nonzero error oscillates
+without decay, and for <span class="math inline">\(\alpha&gt;2\)</span>
+it grows.</li>
 </ol>
-<h3 id="step-size-sensitivity-analysis">Step Size Sensitivity
+<h3 data-number="4.1.2" id="step-size-sensitivity-analysis"><span
+class="header-section-number">4.1.2</span> Step Size Sensitivity
 Analysis</h3>
-<p><span class="citation"
-data-cites="fig:step_sensitivity">[@fig:step_sensitivity]</span>
-examines how the choice of step size affects the convergence path and
-solution quality. The analysis reveals the trade-off between convergence
-speed and numerical stability.</p>
+<p>fig. <a href="#fig:step_sensitivity">2</a> examines how the choice of
+step size affects the convergence path and solution quality. The
+analysis reveals the trade-off between convergence speed and numerical
+stability.</p>
 <figure id="fig:step_sensitivity">
-<img src="../figures/step_size_sensitivity.png"
-alt="Sensitivity sweep produced by generate_step_size_sensitivity_plot() over an independent dense grid alpha in [0.005, 0.4] (10 points), distinct from the discrete experiment.step_sizes used elsewhere in this section." />
-<figcaption>Sensitivity sweep produced by
-<code>generate_step_size_sensitivity_plot()</code> over an independent
-dense grid <span class="math inline">\(\alpha \in [0.005, 0.4]\)</span>
-(10 points), distinct from the discrete
-<code>experiment.step_sizes</code> used elsewhere in this section. Left:
-iterations to convergence on log–log axes — the curve drops sharply from
-500 iterations at the smallest <span
-class="math inline">\(\alpha\)</span> (the <code>max_iterations</code>
-cap in this sub-experiment) to 37 iterations at <span
-class="math inline">\(\alpha=0.4\)</span>, illustrating the geometric
-speedup as <span class="math inline">\(\rho(\alpha)=|1-\alpha|\)</span>
-shrinks. Right: final <span class="math inline">\(f(x)\)</span> versus
-<span class="math inline">\(\alpha\)</span> with horizontal reference
-lines at <span class="math inline">\(f(x_0)=0\)</span> (initial) and
-<span class="math inline">\(f(x^\ast)=-0.5\)</span> (analytic optimum);
-every <span class="math inline">\(\alpha\)</span> in this stable window
-lands on the optimum.</figcaption>
+<a class="figure-full-size-link" href="../figures/step_size_sensitivity.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 2, Sensitivity sweep on the separate stable grid defined in…"><img src="../figures/step_size_sensitivity.png"
+alt="Comparison of convergence iterations and final solution quality across the configured step-size grid." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
+<figcaption>Figure 2: Sensitivity sweep on the
+separate stable grid defined in
+<code>src/template_code_project/core/sweeps.py</code>. Left, iterations
+at termination compared with the configured cap <span
+class="math inline">\(N_{\max}=80\)</span>. Reaching the cap can leave a
+nonzero error. Right, final objective values against the initial and
+analytic optimum references.</figcaption>
 </figure>
-<h2 id="quantitative-results">Quantitative Results</h2>
-<p>The optimization results for different step sizes are synthesized
-computationally by orchestrating <a
-href="https://github.com/docxology/template/blob/main/infrastructure/reporting/executive_reporter.py"><code>infrastructure.reporting.executive_reporter</code></a>,
-feeding directly into <code>output/data/optimization_results.csv</code>
-(generated by
-<code>projects/templates/template_code_project/scripts/optimization_analysis.py</code>)
-as the source of truth for <span class="citation"
-data-cites="tbl:opt_results">[@tbl:opt_results]</span>. Rows follow
+<h2 data-number="4.2" id="quantitative-results"><span
+class="header-section-number">4.2</span> Quantitative Results</h2>
+<p>The optimization analysis writes
+<code>output/data/optimization_results.csv</code> through
+<code>template_code_project.analysis.experiments.save_optimization_results</code>,
+orchestrated by
+<code>projects/templates/template_code_project/scripts/optimization_analysis.py</code>.
+That CSV is the source of truth for tbl. <a
+href="#tbl:opt_results">1</a>; the supported <a
+href="https://github.com/docxology/template/blob/main/infrastructure/reporting/__init__.py"><code>infrastructure.reporting</code></a>
+API supplies reusable pipeline and cross-project summaries. Rows follow
 <code>experiment.step_sizes</code> in <code>config.yaml</code>; the body
 rows below are injected at render time from that CSV
 (<code>RESULT_TABLE_ROWS</code> in
 <code>scripts/z_generate_manuscript_variables.py</code>).</p>
-<table id="tbl:opt_results" style="width:100%;">
-<caption>Gradient descent outcomes per configured step size: state at
-termination, iteration count capped by <span
-class="math inline">\(N_{\max} = 1000\)</span>, the
-<code>converged</code> flag from <code>gradient_descent()</code> using
-<span class="math inline">\(\|\nabla f\| &lt; 10^{-8}\)</span>, and its
+<div class="table-scroll" role="region" tabindex="0" aria-label="Scrollable table: Table 1: Gradient descent outcomes per configured step size: state at termination, iteration count capped by \(N_{\ma…"><table id="tbl:opt_results" style="width:99%;" data-responsive-table="true">
+<caption>Table 1: Gradient descent outcomes per configured step size:
+state at termination, iteration count capped by <span
+class="math inline">\(N_{\max} = 80\)</span>, the <code>converged</code>
+flag from <code>gradient_descent()</code> using <span
+class="math inline">\(\|\nabla f\| &lt; 10^{-8}\)</span>, and its
 structured termination reason. A <code>non_finite</code> row stops
 before an overflowing update is serialized and retains the last finite
 iterate.</caption>
@@ -327,26 +944,10 @@ iterate.</caption>
 </thead>
 <tbody>
 <tr>
-<td>0.01</td>
+<td>0.25</td>
 <td>1.0000</td>
 <td>-0.5000</td>
-<td>1000</td>
-<td>No</td>
-<td>max_iterations</td>
-</tr>
-<tr>
-<td>0.10</td>
-<td>1.0000</td>
-<td>-0.5000</td>
-<td>175</td>
-<td>Yes</td>
-<td>converged</td>
-</tr>
-<tr>
-<td>0.50</td>
-<td>1.0000</td>
-<td>-0.5000</td>
-<td>27</td>
+<td>65</td>
 <td>Yes</td>
 <td>converged</td>
 </tr>
@@ -368,130 +969,98 @@ iterate.</caption>
 </tr>
 <tr>
 <td>2.50</td>
-<td>-18027808360396904929014313133756094602021490593623455934143098782085898358268968910321926429082931340564236187769460640748166785144621899661251320903368704.0000</td>
-<td>162500937139598269661779749391931612290431672893591152510335296183621559147095059174363943753278426469403184325060604037672721111493697147195103358138591980698705733738747223639633375614563987655337958785982898164996799665358767974385539800466556596391365426397418791309924510722911320257856182821332197572608.0000</td>
-<td>876</td>
+<td>-1.2226e+14</td>
+<td>7.4743e+27</td>
+<td>80</td>
 <td>No</td>
-<td>non_finite</td>
+<td>max_iterations</td>
 </tr>
 </tbody>
-</table>
-<h2 id="convergence-rate-analysis">Convergence Rate Analysis</h2>
-<h3 id="theoretical-vs-empirical-convergence">Theoretical vs Empirical
+</table></div>
+<h2 data-number="4.3" id="convergence-rate-analysis"><span
+class="header-section-number">4.3</span> Convergence Rate Analysis</h2>
+<h3 data-number="4.3.1" id="theoretical-vs-empirical-convergence"><span
+class="header-section-number">4.3.1</span> Theoretical vs Empirical
 Convergence</h3>
 <p>Modern convergence analysis builds on foundational work in gradient
-methods [nesterov2013gradient].</p>
-<p><span class="citation"
-data-cites="fig:convergence_rate">[@fig:convergence_rate]</span>
-provides a comparative analysis of convergence rates across different
-step sizes, validating theoretical predictions against empirical
-results.</p>
+methods <span class="citation" data-cites="nesterov2013gradient">(<a
+href="index.html#ref-nesterov2013gradient" role="doc-biblioref">Nesterov
+2013</a>)</span>.</p>
+<p>fig. <a href="#fig:convergence_rate">3</a> provides a comparative
+analysis of convergence rates across different step sizes, validating
+theoretical predictions against empirical results.</p>
 <figure id="fig:convergence_rate">
-<img src="../figures/convergence_rate_comparison.png"
-alt="Absolute objective error |f(x_k)-f(x^ast)| versus iteration on a logarithmic y-axis, generated by generate_convergence_rate_plot() ." />
-<figcaption>Absolute objective error <span
-class="math inline">\(|f(x_k)-f(x^\ast)|\)</span> versus iteration on a
-logarithmic y-axis, generated by
-<code>generate_convergence_rate_plot()</code>. Stable step sizes produce
-straight lines whose slopes equal <span
-class="math inline">\(2\log_{10}\rho(\alpha)\)</span> (per <span
-class="citation"
-data-cites="eq:convergence_bound">[@eq:convergence_bound]</span>); <span
-class="math inline">\(\alpha=1.0\)</span> (<span
-class="math inline">\(\rho=0\)</span>) collapses to the optimum in one
-step (vertical green line at <span class="math inline">\(k=1\)</span>);
-<span class="math inline">\(\alpha=1.5\)</span> (orange) descends
-fastest among the multi-step contractions because <span
-class="math inline">\(\rho=0.5\)</span>; the divergent <span
-class="math inline">\(\alpha=2.5\)</span> curve (red) climbs upward at
-slope <span class="math inline">\(2\log_{10}(1.5)\)</span>. Horizontal
-dashed line marks the gradient-norm tolerance <span
-class="math inline">\(\varepsilon = 10^{-8}\)</span> read from
-<code>experiment.convergence_tolerance</code>.</figcaption>
+<a class="figure-full-size-link" href="../figures/convergence_rate_comparison.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 3, Absolute objective error |f(x_k)-f(x^\ast)| on a logarithmic y-axis."><img src="../figures/convergence_rate_comparison.png"
+alt="Log-scale comparison of convergence error across step sizes, showing the stable and aggressive regimes." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
+<figcaption>Figure 3: Absolute objective error <span
+class="math inline">\(|f(x_k)-f(x^\ast)|\)</span> on a logarithmic
+y-axis. For the unit-Hessian example, a nonzero error has slope <span
+class="math inline">\(2\log_{10}\rho(\alpha)\)</span> until numerical
+precision limits the comparison. The exact step <span
+class="math inline">\(\alpha=1\)</span> makes the error zero in one
+update. The dashed line shows the configured plotting reference <span
+class="math inline">\(\varepsilon=10^{-8}\)</span>.</figcaption>
 </figure>
 <p>For the scalar problem with <span class="math inline">\(A =
 1\)</span> and optimum <span class="math inline">\(x^\ast = b\)</span>,
 one step of gradient descent with fixed <span
 class="math inline">\(\alpha\)</span> gives <span
-class="math display">\[\begin{equation}
-\label{eq:scalar_linear_update}
+id="eq:scalar_linear_update"><span class="math display">\[
 x_{k+1} - x^\ast = (1 - \alpha)(x_k - x^\ast),
-\end{equation}\]</span> so the distance to the minimizer contracts by
-<span class="math inline">\(\rho(\alpha) = |1 - \alpha|\)</span> per
+\qquad{(4)}\]</span></span> so the distance to the minimizer contracts
+by <span class="math inline">\(\rho(\alpha) = |1 - \alpha|\)</span> per
 iteration whenever <span class="math inline">\(\rho &lt; 1\)</span>.
 Equivalently, for the objective (which is a translated quadratic in
 <span class="math inline">\(x\)</span>), <span
-class="math display">\[\begin{equation}
-\label{eq:convergence_bound}
+id="eq:convergence_bound"><span class="math display">\[
 |f(x_{k+1}) - f(x^\ast)| \approx \rho(\alpha)^2 \, |f(x_k) - f(x^\ast)|
-\end{equation}\]</span> in the neighbourhood of <span
+\qquad{(5)}\]</span></span> in the neighbourhood of <span
 class="math inline">\(x^\ast\)</span> for this model (the per-iteration
-objective contraction in <span class="citation"
-data-cites="eq:convergence_bound">[@eq:convergence_bound]</span>), which
-explains the straight-line segments on the log–error plot in <span
-class="citation"
-data-cites="fig:convergence_rate">[@fig:convergence_rate]</span> for
-stable <span class="math inline">\(\alpha\)</span>.</p>
+objective contraction in eq. <a href="#eq:convergence_bound">5</a>),
+which explains the straight-line segments on the log–error plot in
+fig. <a href="#fig:convergence_rate">3</a> for stable <span
+class="math inline">\(\alpha\)</span>.</p>
 <p>Our experimental grid uses <span class="math inline">\(\alpha \in
-\{0.01, 0.1, 0.5, 1.0, 1.5, 2.5\}\)</span>, spanning conservative,
-near-optimal, aggressive, and divergent regimes for <span
-class="math inline">\(H = I\)</span>.</p>
-<h3 id="error-bounds">Error Bounds</h3>
-<p>The error after <span class="math inline">\(k\)</span> iterations is
-bounded geometrically by <span class="citation"
-data-cites="eq:error_bound">[@eq:error_bound]</span>:</p>
-<p><span class="math display">\[\begin{equation}
-\label{eq:error_bound}
-\|x_k - x^*\| \leq \left(\frac{\kappa - 1}{\kappa + 1}\right)^k \|x_0 -
-x^*\|
-\end{equation}\]</span></p>
-<p>where <span class="math inline">\(\kappa =
-\frac{\lambda_{\max}}{\lambda_{\min}}\)</span> is the condition number.
-For our test problem with <span class="math inline">\(A = I\)</span>, we
-have <span class="math inline">\(\kappa = 1\)</span>, which yields a
-linear contraction factor of <span class="math inline">\(\rho = |1 -
-\alpha|\)</span> in the iterate error (<span class="citation"
-data-cites="eq:scalar_linear_update">[@eq:scalar_linear_update]</span>).
-Thus <span class="math inline">\(\alpha = 1\)</span> is the exact
-minimizer step in one update for this quadratic, <span
-class="math inline">\(\alpha &lt; 1\)</span> gives monotone geometric
-decay, <span class="math inline">\(1 &lt; \alpha &lt; 2\)</span> yields
-signed oscillations but still <span class="math inline">\(\rho &lt;
-1\)</span>, and <span class="math inline">\(\alpha \geq 2\)</span>
-implies <span class="math inline">\(\rho \geq 1\)</span> (divergence).
-<span class="citation"
-data-cites="tbl:opt_results">[@tbl:opt_results]</span> and <span
-class="citation"
-data-cites="fig:convergence fig:step_sensitivity fig:convergence_rate">[@fig:convergence;
-@fig:step_sensitivity; @fig:convergence_rate]</span> ground these
-statements in the numbers produced by this repository run.</p>
-<h3 id="performance-metrics">Performance Metrics</h3>
-<p><strong>Iteration Complexity</strong>: The number of iterations
-required to achieve accuracy <span
-class="math inline">\(\epsilon\)</span> is:</p>
-<p><span class="math display">\[\begin{equation}
-\label{eq:iteration_complexity}
+\{0.25, 1.0, 1.5, 2.5\}\)</span>, spanning conservative, near-optimal,
+aggressive, and divergent regimes for <span class="math inline">\(H =
+I\)</span>.</p>
+<h3 data-number="4.3.2" id="error-bounds"><span
+class="header-section-number">4.3.2</span> Error Bounds</h3>
+<p>For the unit Hessian, the exact-arithmetic iterate error follows
+eq. <a href="#eq:scalar_linear_update">4</a>. For <span
+class="math inline">\(k\geq 1\)</span>,</p>
+<p><span id="eq:error_bound"><span class="math display">\[
+|x_k-x^\ast| = |1-\alpha|^k\,|x_0-x^\ast|.
+\qquad{(6)}\]</span></span></p>
+<p>For <span class="math inline">\(0&lt;\alpha&lt;1\)</span>, the error
+decreases without a sign change. For <span
+class="math inline">\(1&lt;\alpha&lt;2\)</span>, the sign alternates as
+the magnitude decreases. The boundary <span
+class="math inline">\(\alpha=2\)</span> preserves the error magnitude,
+and <span class="math inline">\(\alpha&gt;2\)</span> increases it for a
+nonzero initial error. tbl. <a href="#tbl:opt_results">1</a> records the
+actual termination status under the configured cap.</p>
+<h3 data-number="4.3.3" id="performance-metrics"><span
+class="header-section-number">4.3.3</span> Performance Metrics</h3>
+<p><strong>Iteration complexity.</strong> For <span
+class="math inline">\(0&lt;\rho(\alpha)&lt;1\)</span>, reducing the
+iterate error to at most a fraction <span
+class="math inline">\(\epsilon\)</span> of its initial magnitude
+requires</p>
+<p><span id="eq:iteration_complexity"><span class="math display">\[
 k \geq \frac{\log(\epsilon)}{\log(\rho)}
-\end{equation}\]</span></p>
-<p>where <span class="math inline">\(\rho = \sqrt{\frac{\kappa -
-1}{\kappa + 1}}\)</span> is the convergence factor [polyak1964some].</p>
+\qquad{(7)}\]</span></span></p>
+<p>Here <span class="math inline">\(\rho(\alpha)=|1-\alpha|\)</span> and
+<span class="math inline">\(0&lt;\epsilon&lt;1\)</span>. When <span
+class="math inline">\(\rho=0\)</span>, one update reaches the
+minimizer.</p>
 <p>Per-step contraction factors <span class="math inline">\(\rho =
 |1-\alpha|\)</span> and qualitative iteration demand for small fixed
-<span class="math inline">\(\epsilon\)</span> (see <span
-class="citation"
-data-cites="eq:iteration_complexity">[@eq:iteration_complexity]</span>)
-are:</p>
+<span class="math inline">\(\epsilon\)</span> (see eq. <a
+href="#eq:iteration_complexity">7</a>) are:</p>
 <ul>
-<li><span class="math inline">\(\alpha = 0.01\)</span>: <span
-class="math inline">\(\rho \approx 0.99\)</span>, requiring ~1375
-iterations for <span class="math inline">\(\epsilon =
-10^{-6}\)</span></li>
-<li><span class="math inline">\(\alpha = 0.1\)</span>: <span
-class="math inline">\(\rho \approx 0.90\)</span>, requiring ~132
-iterations for <span class="math inline">\(\epsilon =
-10^{-6}\)</span></li>
-<li><span class="math inline">\(\alpha = 0.5\)</span>: <span
-class="math inline">\(\rho \approx 0.50\)</span>, requiring ~20
+<li><span class="math inline">\(\alpha = 0.25\)</span>: <span
+class="math inline">\(\rho \approx 0.75\)</span>, requiring ~49
 iterations for <span class="math inline">\(\epsilon =
 10^{-6}\)</span></li>
 <li><span class="math inline">\(\alpha = 1.0\)</span>: <span
@@ -505,19 +1074,18 @@ iterations for <span class="math inline">\(\epsilon =
 class="math inline">\(\rho \approx 1.50\)</span>,
 <strong>divergent</strong></li>
 </ul>
-<h2 id="performance-analysis">Performance Analysis</h2>
-<h3 id="convergence-speed">Convergence Speed</h3>
-<p>The results show a clear trade-off between step size and convergence
-speed:</p>
-<ul>
-<li>Small step sizes require more iterations but provide stable
-convergence</li>
-<li>Large step sizes converge faster but may be less stable in more
-complex problems</li>
-</ul>
-<h3 id="solution-accuracy">Solution Accuracy</h3>
-<p>4 of 6 tested step sizes achieved the analytical optimum within
-numerical precision:</p>
+<h2 data-number="4.4" id="performance-analysis"><span
+class="header-section-number">4.4</span> Performance Analysis</h2>
+<h3 data-number="4.4.1" id="convergence-speed"><span
+class="header-section-number">4.4.1</span> Convergence Speed</h3>
+<p>Among contractive step sizes for the unit Hessian, those closer to
+<span class="math inline">\(\alpha=1\)</span> reduce the error faster.
+The recorded iteration counts also reflect the gradient tolerance and
+iteration cap.</p>
+<h3 data-number="4.4.2" id="solution-accuracy"><span
+class="header-section-number">4.4.2</span> Solution Accuracy</h3>
+<p>3 of 4 tested step sizes satisfied the configured gradient
+tolerance:</p>
 <ul>
 <li>Target solution: <span class="math inline">\(x = 1.0\)</span>
 (relative error <span class="math inline">\(&lt; 10^{-4}\)</span> for
@@ -526,13 +1094,18 @@ converged settings)</li>
 (absolute error <span class="math inline">\(&lt; 10^{-8}\)</span> for
 converged settings)</li>
 </ul>
-<p>Divergent step sizes (<span class="math inline">\(\alpha \geq
-2\)</span>) confirm the theoretical instability boundary, demonstrating
-that gradient descent with fixed step size requires <span
-class="math inline">\(\alpha &lt; 2/\lambda_{\max}\)</span> for
-convergence on quadratic objectives.</p>
-<h2 id="algorithm-characteristics">Algorithm Characteristics</h2>
-<h3 id="strengths">Strengths</h3>
+<p>For a positive-definite quadratic, contraction requires <span
+class="math inline">\(0 &lt; \alpha &lt; 2/\lambda_{\max}\)</span>. At
+the unit-Hessian boundary <span class="math inline">\(\alpha=2\)</span>,
+the error alternates without contracting; for <span
+class="math inline">\(\alpha&gt;2\)</span>, it grows when the initial
+point is not already the optimum. The configured divergent runs
+therefore illustrate the instability region rather than uniform
+convergence.</p>
+<h2 data-number="4.5" id="algorithm-characteristics"><span
+class="header-section-number">4.5</span> Algorithm Characteristics</h2>
+<h3 data-number="4.5.1" id="strengths"><span
+class="header-section-number">4.5.1</span> Strengths</h3>
 <ul>
 <li><strong>Simplicity</strong>: Easy to implement and understand</li>
 <li><strong>Generality</strong>: Applicable to any differentiable
@@ -540,7 +1113,8 @@ objective function</li>
 <li><strong>Reliability</strong>: Converges for convex functions under
 appropriate conditions</li>
 </ul>
-<h3 id="limitations">Limitations</h3>
+<h3 data-number="4.5.2" id="limitations"><span
+class="header-section-number">4.5.2</span> Limitations</h3>
 <ul>
 <li><strong>Step size sensitivity</strong>: Performance depends
 critically on step size selection</li>
@@ -549,136 +1123,117 @@ non-convex problems</li>
 <li><strong>Fixed step size</strong>: No adaptation to problem
 characteristics</li>
 </ul>
-<h2 id="computational-performance">Computational Performance</h2>
-<h3 id="algorithm-complexity-visualization">Algorithm Complexity
+<h2 data-number="4.6" id="computational-performance"><span
+class="header-section-number">4.6</span> Computational Performance</h2>
+<h3 data-number="4.6.1" id="algorithm-complexity-visualization"><span
+class="header-section-number">4.6.1</span> Algorithm Complexity
 Visualization</h3>
-<p><span class="citation"
-data-cites="fig:complexity">[@fig:complexity]</span> provides a
-visualization of the algorithm’s computational characteristics,
-including time and space complexity analysis across different problem
-scales.</p>
+<p>fig. <a href="#fig:complexity">4</a> provides a visualization of the
+algorithm’s computational characteristics, including time and space
+complexity analysis across different problem scales.</p>
 <figure id="fig:complexity">
-<img src="../figures/algorithm_complexity.png"
-alt="Six-panel diagnostic from generate_complexity_visualization() (3×2 grid)." />
-<figcaption>Six-panel diagnostic from
-<code>generate_complexity_visualization()</code> (3×2 grid). <strong>Top
-left</strong>: bars give the empirical iteration count per configured
-<span class="math inline">\(\alpha\)</span>, coloured by agency
-category; <span class="math inline">\(\alpha=1.0\)</span> achieves the
-global minimum of 1 step(s), while <span
-class="math inline">\(\alpha=0.01\)</span> saturates at the iteration
-cap <span class="math inline">\(N_{\max}=1000\)</span> (slow
-convergence) and <span class="math inline">\(\alpha=2.5\)</span>
-terminates early via a <code>non_finite</code> update (divergence).
-<strong>Top right</strong>: <span
-class="math inline">\(\log_{10}|f(x)-f(x^\ast)|\)</span> at termination;
-the four converged rows reach <span class="math inline">\(\approx
-10^{-16}\)</span> (machine precision) while <span
-class="math inline">\(\alpha=0.01\)</span> stops near <span
-class="math inline">\(10^{-9}\)</span> at the cap. Dashed reference at
-<span class="math inline">\(\log_{10}\varepsilon\)</span> for <span
-class="math inline">\(\varepsilon=\)</span>
-<code>experiment.convergence_tolerance</code>. <strong>Middle
-left</strong>: empirical iterations (solid) versus the smooth proxy
-<span class="math inline">\(1/(2\alpha(1-\alpha))\)</span> (dashed) on
-log axes — a shape comparison, not a tight count prediction for every
-<span class="math inline">\(\alpha\)</span>. <strong>Middle
-right</strong>: per-step error contraction factor <span
-class="math inline">\(\rho=|1-\alpha|\)</span> from the unit-Hessian
-linear recurrence (<span class="citation"
-data-cites="eq:scalar_linear_update">[@eq:scalar_linear_update]</span>);
-the dashed reference at <span class="math inline">\(\rho=1\)</span>
-separates stable bars (left of it) from divergent ones (right).
-<strong>Bottom left</strong>: stable step-size region width <span
+<a class="figure-full-size-link" href="../figures/algorithm_complexity.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 4, Six-panel diagnostic from generate_complexity_visualization() (3×2 grid)."><img src="../figures/algorithm_complexity.png"
+alt="Deterministic proxy for optimization work by problem dimension and recorded iteration count." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
+<figcaption>Figure 4: Six-panel diagnostic from
+<code>generate_complexity_visualization()</code> (3×2
+grid).</figcaption>
+</figure>
+<p>The panels in fig. <a href="#fig:complexity">4</a> encode the
+following diagnostics:</p>
+<ul>
+<li><strong>Top left</strong>. Each bar records the termination
+iteration for a configured step size. tbl. <a
+href="#tbl:opt_results">1</a> lists the convergence flag and termination
+reason.</li>
+<li><strong>Top right</strong>. Each bar gives the final log-scale
+objective error. The dashed reference uses
+<code>experiment.convergence_tolerance</code>.</li>
+<li><strong>Middle left</strong>: empirical iterations (solid) versus
+the smooth proxy <span
+class="math inline">\(1/(2\alpha(1-\alpha))\)</span> (dashed) on log
+axes — a shape comparison, not a tight count prediction for every <span
+class="math inline">\(\alpha\)</span>.</li>
+<li><strong>Middle right</strong>: per-step error contraction factor
+<span class="math inline">\(\rho=|1-\alpha|\)</span> from the
+unit-Hessian linear recurrence (eq. <a
+href="#eq:scalar_linear_update">4</a>); the dashed reference at <span
+class="math inline">\(\rho=1\)</span> separates stable bars (left of it)
+from divergent ones (right).</li>
+<li><strong>Bottom left</strong>: stable step-size region width <span
 class="math inline">\(2/L\)</span> per backend profile (<span
 class="math inline">\(H=I,2I,5I,10I\)</span>) with the optimal <span
-class="math inline">\(\alpha^\ast=1/L\)</span> overlaid. <strong>Bottom
-right</strong>: cross-profile contraction curves <span
-class="math inline">\(\rho(\alpha)=|1-\alpha L|\)</span> with dotted
-verticals at each <span class="math inline">\(2/L\)</span> stability
-boundary.</figcaption>
-</figure>
+class="math inline">\(\alpha^\ast=1/L\)</span> overlaid.</li>
+<li><strong>Bottom right</strong>: cross-profile contraction curves
+<span class="math inline">\(\rho(\alpha)=|1-\alpha L|\)</span> with
+dotted verticals at each <span class="math inline">\(2/L\)</span>
+stability boundary.</li>
+</ul>
 <p>The algorithm demonstrates efficient performance for small-scale
 optimization problems:</p>
 <ul>
-<li><strong>Time complexity</strong>: <span
-class="math inline">\(O(d)\)</span> per iteration for gradient
-computation</li>
-<li><strong>Space complexity</strong>: <span
-class="math inline">\(O(d)\)</span> for storing variables and
-gradients</li>
+<li><strong>Time complexity</strong>. The scalar example uses constant
+work per iteration. The dimensional benchmark uses a dense matrix-vector
+multiply, which takes <span class="math inline">\(O(d^2)\)</span> work
+per iteration.</li>
+<li><strong>Space complexity</strong>. The dense matrix uses <span
+class="math inline">\(O(d^2)\)</span> storage. The optimizer also stores
+an objective history with one scalar per iteration.</li>
 <li><strong>Convergence</strong>: Fastest at <span
-class="math inline">\(\alpha = 1.0\)</span> (1 iteration), average 351
+class="math inline">\(\alpha = 1.0\)</span> (1 iteration), average 43
 iterations</li>
-<li><strong>Scalability</strong>: Memory-efficient implementation
-suitable for high-dimensional problems</li>
 </ul>
-<h3 id="performance-benchmarking">Performance Benchmarking</h3>
-<p><span class="citation"
-data-cites="fig:benchmark">[@fig:benchmark]</span> shows deterministic
-computational work and convergence iterations for
-<code>gradient_descent()</code> on identity-Hessian quadratics of
-dimension <span class="math inline">\(d \in \{1, 2, 5, 10, 20,
-50\}\)</span>.</p>
+<p>The benchmark illustrates these relationships over the configured
+small dimensions.</p>
+<h3 data-number="4.6.2" id="performance-benchmarking-1"><span
+class="header-section-number">4.6.2</span> Performance Benchmarking</h3>
+<p>fig. <a href="#fig:benchmark">5</a> shows deterministic computational
+work and convergence iterations for <code>gradient_descent()</code> on
+identity-Hessian quadratics of dimension <span class="math inline">\(d
+\in \{1, 2, 5\}\)</span>.</p>
 <figure id="fig:benchmark">
-<img src="../figures/performance_benchmark.png"
-alt="Deterministic dimensional benchmark from generate_benchmark_visualization() ." />
-<figcaption>Deterministic dimensional benchmark from
-<code>generate_benchmark_visualization()</code>. Dimensions <span
-class="math inline">\(d \in \{1, 2, 5, 10, 20, 50\}\)</span> run on
+<a class="figure-full-size-link" href="../figures/performance_benchmark.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 5, Deterministic dimensional benchmark from generate_benchmark_visualization() ."><img src="../figures/performance_benchmark.png"
+alt="Deterministic objective-evaluation observations; host-dependent wall-clock timing is excluded from the claim." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
+<figcaption>Figure 5: Deterministic dimensional
+benchmark from <code>generate_benchmark_visualization()</code>.
+Dimensions <span class="math inline">\(d \in \{1, 2, 5\}\)</span> run on
 identity-Hessian quadratics with <span
 class="math inline">\(\alpha=0.1\)</span> and gradient tolerance <span
-class="math inline">\(10^{-10}\)</span>. <strong>Left</strong>: the
-implementation-independent work proxy <span class="math inline">\(d
-\times \text{iterations}\)</span>, proportional to scalar elements
-processed by the dense matrix-vector update. <strong>Right</strong>:
-exact iterations to convergence. Wall-clock microseconds are
-intentionally excluded because they vary with hardware and host load.
-The similar iteration counts are expected because <span
+class="math inline">\(10^{-10}\)</span>. <strong>Left</strong>: the work
+proxy <span class="math inline">\(d \times \text{iterations}\)</span>
+counts the vector dimensions across the recorded iterations.
+<strong>Right</strong>: exact iterations to convergence. Wall-clock
+microseconds are intentionally excluded because they vary with hardware
+and host load. The similar iteration counts are expected because <span
 class="math inline">\(\kappa(I_d)=1\)</span> and the contraction factor
 <span class="math inline">\(\rho=|1-\alpha|=0.9\)</span> is
 dimension-independent.</figcaption>
 </figure>
-<h3 id="numerical-stability-analysis">Numerical Stability Analysis</h3>
-<p><span class="citation"
-data-cites="fig:stability">[@fig:stability]</span> maps the optimizer’s
-accuracy across a grid of 8 starting points (<span
-class="math inline">\(x_0 \in [-50, 50]\)</span>) and 6 step sizes
-(<span class="math inline">\(\alpha \in [0.01, 0.9]\)</span>), directly
-exercising <code>gradient_descent()</code>,
-<code>quadratic_function()</code>, and <code>compute_gradient()</code>
-across the parameter space.</p>
+<h3 data-number="4.6.3" id="numerical-stability-analysis-1"><span
+class="header-section-number">4.6.3</span> Numerical Stability
+Analysis</h3>
+<p>fig. <a href="#fig:stability">6</a> maps the final objective error
+across 3 configured starting points and 3 configured step sizes.</p>
 <figure id="fig:stability">
-<img src="../figures/stability_analysis.png"
-alt="Numerical stability heatmap from generate_stability_visualization() ." />
-<figcaption>Numerical stability heatmap from
-<code>generate_stability_visualization()</code>. Each cell shows <span
+<a class="figure-full-size-link" href="../figures/stability_analysis.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 6, Numerical stability heatmap."><img src="../figures/stability_analysis.png"
+alt="Numerical stability score and recommendations produced by the configured stability checks." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
+<figcaption>Figure 6: Numerical stability heatmap.
+Each of the 9 cells shows <span
 class="math inline">\(\log_{10}|f(x)-f(x^\ast)|\)</span> at termination
-for one (starting point <span class="math inline">\(x_0\)</span>, step
-size <span class="math inline">\(\alpha\)</span>) combination, evaluated
-by <code>gradient_descent()</code> over the 8-by-6 grid (48 cells). The
-leftmost column (<span class="math inline">\(\alpha=0.01\)</span>,
-conservative) reaches only <span class="math inline">\(10^{-6}\)</span>
-to <span class="math inline">\(10^{-9}\)</span> within the iteration
-cap, while every other column saturates at machine precision (<span
-class="math inline">\(10^{-16}\)</span>) regardless of how far <span
-class="math inline">\(x_0\)</span> starts from the optimum (range <span
-class="math inline">\([-50, 50]\)</span>). The right panel summarises
-this uniformity as the aggregate stability score of 1.00/1.00 returned
-by
-<code>infrastructure.scientific.stability.check_numerical_stability()</code>,
-which exercises the same objective with extreme inputs (NaN, <span
-class="math inline">\(\pm\infty\)</span>, <span
-class="math inline">\(\pm 10^{10}\)</span>).</figcaption>
+for one starting point and step size, with a lower floor for plotting.
+The configured iteration cap applies to every cell. The right panel
+shows the separate scalar objective stability score, 1.00 out of
+1.00.</figcaption>
 </figure>
-<h3 id="performance-metrics-summary">Performance Metrics Summary</h3>
+<h3 data-number="4.6.4" id="performance-metrics-summary"><span
+class="header-section-number">4.6.4</span> Performance Metrics
+Summary</h3>
 <p><strong>Iteration statistics (configured grid, including
 non-converged runs):</strong></p>
 <ul>
 <li>Smallest iteration count recorded: 1</li>
-<li>Largest iteration count recorded: 1000</li>
-<li>Mean iterations across rows in <span class="citation"
-data-cites="tbl:opt_results">[@tbl:opt_results]</span>: 351</li>
+<li>Largest iteration count recorded: 80</li>
+<li>Mean iterations across rows in tbl. <a
+href="#tbl:opt_results">1</a>: 43</li>
 </ul>
 <p><strong>Numerical Accuracy:</strong></p>
 <ul>
@@ -689,7 +1244,8 @@ data-cites="tbl:opt_results">[@tbl:opt_results]</span>: 351</li>
 <li>Gradient tolerance: <span class="math inline">\(&lt;
 10^{-8}\)</span> achieved for converged cases</li>
 </ul>
-<h2 id="validation">Validation</h2>
+<h2 data-number="4.7" id="validation"><span
+class="header-section-number">4.7</span> Validation</h2>
 <p>The implementation was validated through the comprehensive
 <code>tests/</code> suite:</p>
 <ul>
@@ -702,32 +1258,21 @@ mechanisms across <code>infrastructure.reporting</code>,
 <li><strong>Numerical accuracy</strong> checks verified systematically
 using PyTest.</li>
 </ul>
-<p>All tests pass with coverage exceeding the 90% threshold, ensuring
-implementation correctness across core logic, convergence detection, and
-logging pathways without the use of mocks.</p>
-<h2 id="discussion">Discussion</h2>
-<p>The experimental results validate the gradient descent implementation
-and confirm the theoretical convergence predictions from <span
-class="citation" data-cites="sec:methodology">[@sec:methodology]</span>.
-The monotonic relationship between step size and iteration count (<span
-class="citation" data-cites="tbl:opt_results">[@tbl:opt_results]</span>)
-aligns with the convergence factor analysis in <span class="citation"
-data-cites="eq:convergence_factor">[@eq:convergence_factor]</span>,
-while the uniform solution accuracy across all step sizes demonstrates
-the robustness of the convergence criterion <span
-class="math inline">\(\|\nabla f(x)\| &lt; \epsilon\)</span>. The
-automated analysis pipeline successfully generated six
-publication-quality visualizations and structured numerical outputs,
-validating the template’s end-to-end research workflow from algorithmic
-implementation through automated infrastructure-driven reporting and
-manuscript integration.</p>
-<p><em>As a meta-architectural note: the perfect embedding of these
-outputs into this document, including all dynamic references (e.g.,
-<span class="citation"
-data-cites="fig:stability">[@fig:stability]</span>), confirms the
-absolute reliability of the
-<code>infrastructure/rendering/pdf_renderer.py</code> module handling
-the Pandoc conversion.</em></p>
+<p>Passing the declared suite and its 90% coverage floor provides
+evidence for the tested core logic, convergence detection, and logging
+pathways. It does not prove correctness for every input or replace
+scientific validation.</p>
+<h2 data-number="4.8" id="discussion"><span
+class="header-section-number">4.8</span> Discussion</h2>
+<p>The results report the convergence flag and termination reason for
+each configured step size. For the unit Hessian, <span
+class="math inline">\(\rho(\alpha)=|1-\alpha|\)</span> decreases toward
+<span class="math inline">\(\alpha=1\)</span> and increases after it.
+tbl. <a href="#tbl:opt_results">1</a> and the figures document this
+finite sweep under the configured tolerance and cap.</p>
+<p>Successful generation and reference resolution establish this
+artifact path for the tested candidate; they do not establish absolute
+renderer reliability or replace visual inspection of its output.</p>
 </main>
 </body>
 </html>
