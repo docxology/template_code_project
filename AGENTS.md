@@ -521,6 +521,6 @@ Step sizes: 100%|██████████████████| 4/4 [00
 - [Root AGENTS.md](https://github.com/docxology/template/blob/main/AGENTS.md) - Monorepo documentation
 - [Publishing guide](https://github.com/docxology/template/blob/main/docs/guides/publishing-guide.md) · [Zenodo DOI strategy](https://github.com/docxology/template/blob/main/docs/guides/zenodo-doi-strategy.md) — split `publication.doi` (concept) / `version_doi` layout
 - [infrastructure/scientific/](https://github.com/docxology/template/blob/main/infrastructure/scientific/AGENTS.md) - Monorepo scientific utilities
-- [`manuscript/SYNTAX.md`](manuscript/SYNTAX.md) — Pandoc citation/cross-reference syntax for this project
+- [`manuscript/SYNTAX.md`](docs/manuscript/SYNTAX.md) — Pandoc citation/cross-reference syntax for this project
 - [Monorepo manuscript semantics](https://github.com/docxology/template/blob/main/docs/guides/manuscript-semantics.md) — Repository-wide manuscript semantics
 - [Public exemplar roster](https://github.com/docxology/template/blob/main/projects/AGENTS.md#permanent-canonical-exemplars)

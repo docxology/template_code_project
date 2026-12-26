@@ -144,7 +144,7 @@ Thin wrapper → [`src/template_code_project/dashboard/dashboard.py`](../src/tem
 
 ### 00_preflight.py
 
-Thin wrapper → [`infrastructure.rendering.preflight`](../../../../infrastructure/rendering/preflight.py).
+Thin wrapper → [`infrastructure.rendering.preflight`](https://github.com/docxology/template/blob/main/infrastructure/rendering/preflight.py).
 
 ### 04_benchmark_stage.py
 

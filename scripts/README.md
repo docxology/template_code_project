@@ -58,7 +58,7 @@ Full API and smoke-test notes: [`AGENTS.md`](AGENTS.md).
 benchmark, dashboard, API documentation, then manuscript variables.
 Optional connector and provenance stages use the repository's canonical
 orchestrators when explicitly requested; see
-[`pipeline.yaml`](../../../../infrastructure/core/pipeline/pipeline.yaml).
+[`pipeline.yaml`](https://github.com/docxology/template/blob/main/infrastructure/core/pipeline/pipeline.yaml).
 
 ## Architecture
 

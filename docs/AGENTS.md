@@ -119,5 +119,5 @@ AESTHETIC list as the audit surface that lives outside automated CI.
 - [`../AGENTS.md`](../AGENTS.md) — Project-level documentation (API reference, known issues, full directory map)
 - [`../pyproject.toml`](../pyproject.toml) — Coverage gate settings (`fail_under = 90`, `branch = true`)
 - [`../tests/conftest.py`](../tests/conftest.py) — `sys.path` setup and `MPLBACKEND=Agg`
-- [`docs/manuscript/AGENTS.md`](./docs/manuscript/AGENTS.md) — Manuscript directory: `{{VARIABLE}}` protocol, figure list, workflow
+- [`docs/manuscript/AGENTS.md`](./manuscript/AGENTS.md) — Manuscript directory: `{{VARIABLE}}` protocol, figure list, workflow
 - [`../../../AGENTS.md`](https://github.com/docxology/template/blob/main/AGENTS.md) — Root template documentation (infrastructure module reference)
