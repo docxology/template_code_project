@@ -1,5 +1,7 @@
 """Integration tests for analysis orchestration."""
 
+# ruff: noqa: E402
+
 from __future__ import annotations
 
 import json
@@ -21,7 +23,10 @@ from template_code_project.analysis import (
     run_stability_analysis,
     save_optimization_results,
 )
-from template_code_project.core.experiment_config import ExperimentConfig, load_experiment_config
+from template_code_project.core.experiment_config import (
+    ExperimentConfig,
+    load_experiment_config,
+)
 from template_code_project.core.optimizer import OptimizationResult
 from template_code_project.core.project_paths import project_root_context
 from template_code_project.figures import (
@@ -55,7 +60,9 @@ class TestRunConvergenceExperiment:
 
 
 class TestSaveOptimizationResults:
-    def test_csv_serializes_full_solution_vector(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    def test_csv_serializes_full_solution_vector(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ):
         results = {
             0.1: OptimizationResult(
                 solution=np.array([1.0, 2.0]),
@@ -73,20 +80,26 @@ class TestSaveOptimizationResults:
 
 
 class TestScientificAnalysis:
-    def test_stability_analysis_writes_report(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    def test_stability_analysis_writes_report(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ):
         path = run_stability_analysis()
         assert path.exists()
         data = json.loads(path.read_text())
         assert "stability_score" in data
 
-    def test_benchmark_writes_report(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    def test_benchmark_writes_report(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ):
         path = run_performance_benchmarking()
         assert path.exists()
         first_bytes = path.read_bytes()
         second_path = run_performance_benchmarking()
         assert second_path.read_bytes() == first_bytes
         data = json.loads(path.read_text())
-        assert data["schema_version"] == "template_code_project/performance_benchmark/v2"
+        assert (
+            data["schema_version"] == "template_code_project/performance_benchmark/v2"
+        )
         assert data["checks"]["all_inputs_evaluated"] is True
         assert data["checks"]["all_objective_values_finite"] is True
         assert "execution_time" not in data
@@ -139,13 +152,20 @@ class TestAnalysisMathHelpers:
         from template_code_project.analysis import _benchmark_timings
 
         cfg = ExperimentConfig()
-        avg = _benchmark_timings([np.array([0.0])], cfg.A_array(), cfg.b_array(), iterations=2)
+        avg = _benchmark_timings(
+            [np.array([0.0])], cfg.A_array(), cfg.b_array(), iterations=2
+        )
         assert avg > 0.0
 
 
 class TestPublishingHelpers:
-    def test_citations_and_save_materials(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-        from template_code_project.analysis import generate_citations_from_metadata, save_publishing_materials
+    def test_citations_and_save_materials(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ):
+        from template_code_project.analysis import (
+            generate_citations_from_metadata,
+            save_publishing_materials,
+        )
 
         meta = {
             "title": "Test",
@@ -157,21 +177,32 @@ class TestPublishingHelpers:
         }
         citations = generate_citations_from_metadata(meta)
         save_publishing_materials(meta, citations)
-        assert (tmp_path / "output" / "citations" / "optimization_metadata.json").exists()
+        assert (
+            tmp_path / "output" / "citations" / "optimization_metadata.json"
+        ).exists()
 
-    def test_save_publishing_materials_handles_missing_keys(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    def test_save_publishing_materials_handles_missing_keys(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ):
         from template_code_project.analysis import save_publishing_materials
 
         save_publishing_materials({"title": "only title"}, None)
-        assert (tmp_path / "output" / "citations" / "optimization_metadata.json").exists()
+        assert (
+            tmp_path / "output" / "citations" / "optimization_metadata.json"
+        ).exists()
 
 
 class TestValidationAndRegistration:
-    def test_validate_and_save_report(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    def test_validate_and_save_report(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ):
         (tmp_path / "output" / "figures").mkdir(parents=True)
         (tmp_path / "output" / "figures" / "convergence_plot.png").write_bytes(b"png")
 
-        from template_code_project.analysis import save_validation_report, validate_generated_outputs
+        from template_code_project.analysis import (
+            save_validation_report,
+            validate_generated_outputs,
+        )
 
         report = validate_generated_outputs()
         assert report is not None
@@ -191,7 +222,9 @@ class TestValidationAndRegistration:
 
 @pytest.mark.slow
 class TestMainPipelineSmoke:
-    def test_main_writes_core_artifacts(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    def test_main_writes_core_artifacts(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ):
         import shutil
 
         shutil.copytree(PROJECT_ROOT / "docs" / "manuscript", tmp_path / "manuscript")
@@ -247,7 +280,9 @@ class TestStabilityAnalysis:
 class TestPerformanceBenchmarking:
     """Test performance benchmarking functions."""
 
-    def test_performance_benchmarking_execution(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    def test_performance_benchmarking_execution(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ):
         result_path = run_performance_benchmarking()
 
         if result_path:
@@ -264,7 +299,9 @@ class TestPerformanceBenchmarking:
         else:
             pytest.fail("Performance benchmarking returned None")
 
-    def test_performance_visualization(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    def test_performance_visualization(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ):
         report_path = run_performance_benchmarking()
 
         if report_path:
@@ -293,7 +330,10 @@ class TestCompareAlgorithms:
 
     def test_compare_returns_algorithm_comparison(self):
         """compare_algorithms returns a populated AlgorithmComparison."""
-        from template_code_project.analysis import AlgorithmComparison, compare_algorithms
+        from template_code_project.analysis import (
+            AlgorithmComparison,
+            compare_algorithms,
+        )
         from template_code_project.core.experiment_config import ExperimentConfig
 
         cfg = ExperimentConfig(step_sizes=(0.1, 0.5), max_iterations=200)
@@ -311,7 +351,9 @@ class TestCompareAlgorithms:
         # All three should converge for H=I (α < 2)
         if result.best_variant.converged:
             converged = [v for v in result.variants if v.converged]
-            assert result.best_variant.final_objective == min(v.final_objective for v in converged)
+            assert result.best_variant.final_objective == min(
+                v.final_objective for v in converged
+            )
 
     def test_compare_pre_computed_results(self):
         """compare_algorithms accepts pre-computed results dict."""
@@ -338,7 +380,9 @@ class TestCompareAlgorithms:
             ),
         }
         cfg = ExperimentConfig(step_sizes=(0.1, 2.5), max_iterations=200)
-        result = compare_algorithms(results=pre, config=cfg, stability_check=False, time_runs=False)
+        result = compare_algorithms(
+            results=pre, config=cfg, stability_check=False, time_runs=False
+        )
         assert result.convergence_summary == pytest.approx(50.0)  # 1/2 converged
 
     def test_compare_convergence_summary_all_converged(self):
@@ -404,7 +448,9 @@ class TestCompareAlgorithms:
             )
         }
         cfg = ExperimentConfig(step_sizes=(0.1,), max_iterations=100)
-        result = compare_algorithms(results=pre, config=cfg, stability_check=False, time_runs=False)
+        result = compare_algorithms(
+            results=pre, config=cfg, stability_check=False, time_runs=False
+        )
         assert result.variants[0].convergence_rate > 0.0
 
     def test_compare_convergence_rate_zero_when_single_history(self):
@@ -424,7 +470,9 @@ class TestCompareAlgorithms:
             )
         }
         cfg = ExperimentConfig(step_sizes=(0.1,), max_iterations=100)
-        result = compare_algorithms(results=pre, config=cfg, stability_check=False, time_runs=False)
+        result = compare_algorithms(
+            results=pre, config=cfg, stability_check=False, time_runs=False
+        )
         assert result.variants[0].convergence_rate == 0.0
 
     def test_compare_fastest_slowest_convergence(self):
@@ -450,7 +498,10 @@ class TestMultiFactorAnalysis:
 
     def test_multi_factor_returns_report(self):
         """multi_factor_analysis returns a MultiFactorReport."""
-        from template_code_project.analysis import MultiFactorReport, multi_factor_analysis
+        from template_code_project.analysis import (
+            MultiFactorReport,
+            multi_factor_analysis,
+        )
         from template_code_project.core.experiment_config import ExperimentConfig
 
         cfg = ExperimentConfig(step_sizes=(0.1, 0.5), max_iterations=200)
@@ -490,7 +541,9 @@ class TestMultiFactorAnalysis:
         from template_code_project.core.experiment_config import ExperimentConfig
 
         cfg = ExperimentConfig(step_sizes=(0.1,), max_iterations=200)
-        report = multi_factor_analysis(config=cfg, factor_weights={"convergence": 0.8, "stability": 0.2})
+        report = multi_factor_analysis(
+            config=cfg, factor_weights={"convergence": 0.8, "stability": 0.2}
+        )
         assert sum(report.factor_weights.values()) == pytest.approx(1.0)
 
     def test_custom_factor_weights_with_unknown_key(self):
@@ -500,7 +553,9 @@ class TestMultiFactorAnalysis:
 
         cfg = ExperimentConfig(step_sizes=(0.1,), max_iterations=200)
         # "nonexistent_key" is not in the defaults → silently skipped
-        report = multi_factor_analysis(config=cfg, factor_weights={"convergence": 0.5, "nonexistent_key": 99.0})
+        report = multi_factor_analysis(
+            config=cfg, factor_weights={"convergence": 0.5, "nonexistent_key": 99.0}
+        )
         # Normalisation should still work with valid keys only
         assert sum(report.factor_weights.values()) == pytest.approx(1.0)
         # The unknown key should not appear in the final weights
@@ -515,14 +570,22 @@ class TestMultiFactorAnalysis:
         # All-zero weights → total_w = 0 → normalisation step is skipped
         report = multi_factor_analysis(
             config=cfg,
-            factor_weights={"convergence": 0.0, "stability": 0.0, "performance": 0.0, "efficiency": 0.0},
+            factor_weights={
+                "convergence": 0.0,
+                "stability": 0.0,
+                "performance": 0.0,
+                "efficiency": 0.0,
+            },
         )
         # The composite score will be 0.0 since all weights are zero
         assert report.composite_score == pytest.approx(0.0)
 
     def test_with_pre_computed_comparison(self):
         """multi_factor_analysis accepts a pre-computed AlgorithmComparison."""
-        from template_code_project.analysis import compare_algorithms, multi_factor_analysis
+        from template_code_project.analysis import (
+            compare_algorithms,
+            multi_factor_analysis,
+        )
         from template_code_project.core.experiment_config import ExperimentConfig
 
         cfg = ExperimentConfig(step_sizes=(0.1, 0.5), max_iterations=200)
@@ -597,7 +660,10 @@ class TestMultiFactorAnalysis:
 
     def test_recommendation_low_convergence(self):
         """convergence_factor < 0.5 triggers the convergence recommendation."""
-        from template_code_project.analysis import compare_algorithms, multi_factor_analysis
+        from template_code_project.analysis import (
+            compare_algorithms,
+            multi_factor_analysis,
+        )
         from template_code_project.core.experiment_config import ExperimentConfig
         from template_code_project.core.optimizer import OptimizationResult
 
@@ -637,7 +703,9 @@ class TestMultiFactorAnalysis:
             ),
         }
         cfg = ExperimentConfig(step_sizes=(0.1, 2.5, 3.0, 4.0), max_iterations=100)
-        cmp = compare_algorithms(results=pre, config=cfg, stability_check=False, time_runs=False)
+        cmp = compare_algorithms(
+            results=pre, config=cfg, stability_check=False, time_runs=False
+        )
         report = multi_factor_analysis(comparison=cmp, config=cfg)
         assert any("failed to converge" in r.lower() for r in report.recommendations)
 

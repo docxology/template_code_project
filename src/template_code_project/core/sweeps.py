@@ -132,7 +132,9 @@ def stability_error_matrix(cfg: ExperimentConfig) -> np.ndarray:
     return error_matrix
 
 
-def sensitivity_sweep(cfg: ExperimentConfig, *, max_iter: int | None = None) -> AlphaSweepResult:
+def sensitivity_sweep(
+    cfg: ExperimentConfig, *, max_iter: int | None = None
+) -> AlphaSweepResult:
     """Sweep the stable α grid using the experiment cap unless overridden."""
     return run_alpha_sweep(
         AlphaSweepConfig(

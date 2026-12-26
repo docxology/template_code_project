@@ -28,8 +28,17 @@ def generate_stability_visualization(stability_path: Any) -> Any:
     step_sizes = list(exp_config.stability_step_sizes)
     error_matrix = stability_error_matrix(exp_config)
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5.5), gridspec_kw={"width_ratios": [2, 1]})
-    im = ax1.imshow(error_matrix, aspect="auto", cmap="RdYlGn_r", vmin=-16, vmax=0, interpolation="nearest")
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(14, 5.5), gridspec_kw={"width_ratios": [2, 1]}
+    )
+    im = ax1.imshow(
+        error_matrix,
+        aspect="auto",
+        cmap="RdYlGn_r",
+        vmin=-16,
+        vmax=0,
+        interpolation="nearest",
+    )
     ax1.set_xticks(range(len(step_sizes)))
     ax1.set_xticklabels([f"α={s}" for s in step_sizes], fontsize=10)
     ax1.set_yticks(range(len(starting_points)))
@@ -47,27 +56,60 @@ def generate_stability_visualization(stability_path: Any) -> Any:
         for j in range(len(step_sizes)):
             val = error_matrix[i, j]
             color = "white" if val > -4 else "black"
-            ax1.text(j, i, f"{val:.0f}", ha="center", va="center", fontsize=8, fontweight="bold", color=color)
+            ax1.text(
+                j,
+                i,
+                f"{val:.0f}",
+                ha="center",
+                va="center",
+                fontsize=8,
+                fontweight="bold",
+                color=color,
+            )
 
     cbar = fig.colorbar(im, ax=ax1, fraction=0.046, pad=0.04)
     cbar.set_label("log₁₀ |error|", fontsize=10)
 
-    stability_data = json.loads(read_analysis_bytes(project_root("src.figures"), Path(stability_path)))
+    stability_data = json.loads(
+        read_analysis_bytes(project_root("src.figures"), Path(stability_path))
+    )
 
     score = stability_data["stability_score"]
-    ax2.barh([0], [score], color=VIZ_CONFIG["colors"]["success"], alpha=0.85, height=0.4)
+    ax2.barh(
+        [0], [score], color=VIZ_CONFIG["colors"]["success"], alpha=0.85, height=0.4
+    )
     ax2.barh([0], [1.0], color=VIZ_CONFIG["colors"]["neutral"], alpha=0.15, height=0.4)
     ax2.set_xlim(0, 1.1)
     ax2.set_yticks([0])
     ax2.set_yticklabels(["Overall"])
     ax2.set_xlabel("Stability Score", fontsize=11, fontweight="medium")
     ax2.set_title(f"Stability Score: {score:.2f}", fontsize=12, fontweight="bold")
-    ax2.text(score + 0.02, 0, f"{score:.2f}", va="center", fontsize=12, fontweight="bold")
+    ax2.text(
+        score + 0.02, 0, f"{score:.2f}", va="center", fontsize=12, fontweight="bold"
+    )
 
     all_cells = error_matrix.flatten()
-    ax2.text(0.05, -0.8, f"Cells tested: {len(all_cells)}", fontsize=10, transform=ax2.get_yaxis_transform())
-    ax2.text(0.05, -1.2, f"Min error: 10^{all_cells.min():.0f}", fontsize=10, transform=ax2.get_yaxis_transform())
-    ax2.text(0.05, -1.6, f"Max error: 10^{all_cells.max():.0f}", fontsize=10, transform=ax2.get_yaxis_transform())
+    ax2.text(
+        0.05,
+        -0.8,
+        f"Cells tested: {len(all_cells)}",
+        fontsize=10,
+        transform=ax2.get_yaxis_transform(),
+    )
+    ax2.text(
+        0.05,
+        -1.2,
+        f"Min error: 10^{all_cells.min():.0f}",
+        fontsize=10,
+        transform=ax2.get_yaxis_transform(),
+    )
+    ax2.text(
+        0.05,
+        -1.6,
+        f"Max error: 10^{all_cells.max():.0f}",
+        fontsize=10,
+        transform=ax2.get_yaxis_transform(),
+    )
     ax2.set_ylim(-2.5, 0.8)
     ax2.grid(True, alpha=0.3, axis="x")
     plt.tight_layout()
@@ -77,7 +119,9 @@ def generate_stability_visualization(stability_path: Any) -> Any:
     plot_path = output_dir / "stability_analysis.png"
     dpi = VIZ_CONFIG["figure"]["dpi"]
     if not save_analysis_figure(project_root("src.figures"), plot_path, fig, dpi=dpi):
-        plt.savefig(plot_path, dpi=dpi, bbox_inches="tight", facecolor="white", edgecolor="none")
+        plt.savefig(
+            plot_path, dpi=dpi, bbox_inches="tight", facecolor="white", edgecolor="none"
+        )
     plt.close()
 
     logger.info("Saved stability visualization to: %s", plot_path)
@@ -125,7 +169,9 @@ def generate_benchmark_visualization(benchmark_path: Any) -> Any:
         alpha=0.85,
     )
     ax1.set_xlabel("Problem Dimension (d)", fontsize=11, fontweight="medium")
-    ax1.set_ylabel("Dimension × Iterations (work units)", fontsize=11, fontweight="medium")
+    ax1.set_ylabel(
+        "Dimension × Iterations (work units)", fontsize=11, fontweight="medium"
+    )
     ax1.set_title(
         "Deterministic Work Proxy vs Dimension\nd × convergence iterations",
         fontsize=12,
@@ -144,7 +190,13 @@ def generate_benchmark_visualization(benchmark_path: Any) -> Any:
             fontweight="bold",
         )
 
-    ax2.bar(range(len(dimensions)), iter_counts, tick_label=[str(d) for d in dimensions], color=color2, alpha=0.85)
+    ax2.bar(
+        range(len(dimensions)),
+        iter_counts,
+        tick_label=[str(d) for d in dimensions],
+        color=color2,
+        alpha=0.85,
+    )
     ax2.set_xlabel("Problem Dimension (d)", fontsize=11, fontweight="medium")
     ax2.set_ylabel("Iterations to Convergence", fontsize=11, fontweight="medium")
     ax2.set_title(
@@ -155,7 +207,15 @@ def generate_benchmark_visualization(benchmark_path: Any) -> Any:
     )
     ax2.grid(True, alpha=0.3, axis="y")
     for i, val in enumerate(iter_counts):
-        ax2.text(i, val + max(iter_counts) * 0.02, str(val), ha="center", va="bottom", fontsize=9, fontweight="bold")
+        ax2.text(
+            i,
+            val + max(iter_counts) * 0.02,
+            str(val),
+            ha="center",
+            va="bottom",
+            fontsize=9,
+            fontweight="bold",
+        )
 
     plt.tight_layout()
     output_dir = project_root("src.figures") / "output" / "figures"
@@ -163,7 +223,9 @@ def generate_benchmark_visualization(benchmark_path: Any) -> Any:
     plot_path = output_dir / "performance_benchmark.png"
     dpi = VIZ_CONFIG["figure"]["dpi"]
     if not save_analysis_figure(project_root("src.figures"), plot_path, fig, dpi=dpi):
-        plt.savefig(plot_path, dpi=dpi, bbox_inches="tight", facecolor="white", edgecolor="none")
+        plt.savefig(
+            plot_path, dpi=dpi, bbox_inches="tight", facecolor="white", edgecolor="none"
+        )
     plt.close()
 
     logger.info("Saved benchmark visualization to: %s", plot_path)

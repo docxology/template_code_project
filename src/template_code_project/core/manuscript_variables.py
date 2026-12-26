@@ -44,9 +44,16 @@ try:
     from .optimizer import quadratic_optimum
     from .project_paths import manuscript_config_path
 except ImportError:  # pragma: no cover — standalone load (no package context)
-    from template_code_project.core._runtime import get_logger, project_root, write_analysis_bytes  # type: ignore[no-redef]
+    from template_code_project.core._runtime import (
+        get_logger,
+        project_root,
+        write_analysis_bytes,
+    )  # type: ignore[no-redef]
     from template_code_project.core._runtime import read_analysis_bytes  # type: ignore[no-redef]
-    from template_code_project.core._runtime import analysis_metadata_observation, retain_analysis_metadata  # type: ignore[no-redef]
+    from template_code_project.core._runtime import (
+        analysis_metadata_observation,
+        retain_analysis_metadata,
+    )  # type: ignore[no-redef]
     from template_code_project.core.experiment_config import load_experiment_config  # type: ignore[no-redef]
     from template_code_project.core.optimizer import quadratic_optimum  # type: ignore[no-redef]
     from template_code_project.core.project_paths import manuscript_config_path  # type: ignore[no-redef]
@@ -103,7 +110,9 @@ def _build_timestamp(*, observation: dict[str, Any] | None = None) -> str:
     epoch = raw_epoch.strip()
     before = datetime.now(timezone.utc) if observation is not None else None
     if epoch.isdigit():
-        returned = datetime.fromtimestamp(int(epoch), tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        returned = datetime.fromtimestamp(int(epoch), tz=timezone.utc).strftime(
+            "%Y-%m-%dT%H:%M:%SZ"
+        )
     else:
         returned = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     if observation is not None and before is not None:
@@ -132,7 +141,9 @@ def _load_config(project_root: Path) -> dict[str, Any]:
 class RequiredAnalysisInputUnavailable(FileNotFoundError):
     """The strict manuscript generator reached its missing or empty analysis input."""
 
-    def __init__(self, path: Path, message: str, *, empty_sha256: str | None = None) -> None:
+    def __init__(
+        self, path: Path, message: str, *, empty_sha256: str | None = None
+    ) -> None:
         super().__init__(message)
         self.path = path
         self.empty_sha256 = empty_sha256
@@ -149,7 +160,9 @@ _OPTIMIZATION_FIELDS = (
 )
 
 
-def _load_optimization_results(project_root: Path, *, required: bool = False) -> list[dict[str, str]]:
+def _load_optimization_results(
+    project_root: Path, *, required: bool = False
+) -> list[dict[str, str]]:
     csv_path = project_root / "output" / "data" / "optimization_results.csv"
     unavailable = (
         f"Analysis outputs required but missing or empty: {csv_path}. "
@@ -168,7 +181,9 @@ def _load_optimization_results(project_root: Path, *, required: bool = False) ->
     if required and not rows:
         if tuple(reader.fieldnames or ()) != _OPTIMIZATION_FIELDS:
             raise ValueError(f"Malformed optimization results CSV header: {csv_path}")
-        raise RequiredAnalysisInputUnavailable(csv_path, unavailable, empty_sha256=hashlib.sha256(raw).hexdigest())
+        raise RequiredAnalysisInputUnavailable(
+            csv_path, unavailable, empty_sha256=hashlib.sha256(raw).hexdigest()
+        )
     return rows
 
 
@@ -185,10 +200,14 @@ def _compute_config_hash(project_root: Path) -> str:
     config_path = manuscript_config_path(project_root)
     if not config_path.exists():
         return "N/A"
-    return hashlib.sha256(read_analysis_bytes(project_root, config_path)).hexdigest()[:16]
+    return hashlib.sha256(read_analysis_bytes(project_root, config_path)).hexdigest()[
+        :16
+    ]
 
 
-def _count_output_artifacts(project_root: Path, *, observation: dict[str, Any] | None = None) -> dict[str, int]:
+def _count_output_artifacts(
+    project_root: Path, *, observation: dict[str, Any] | None = None
+) -> dict[str, int]:
     """Count registered Stage 02 artifacts without downstream feedback."""
     filenames_by_category: dict[str, frozenset[str]] = {
         "figures": _ANALYSIS_FIGURE_FILENAMES,
@@ -201,7 +220,11 @@ def _count_output_artifacts(project_root: Path, *, observation: dict[str, Any] |
         dir_path = output_dir / subdir
         if observation is None:
             if dir_path.is_dir():
-                counts[subdir] = sum(1 for path in dir_path.iterdir() if path.is_file() and path.name in filenames)
+                counts[subdir] = sum(
+                    1
+                    for path in dir_path.iterdir()
+                    if path.is_file() and path.name in filenames
+                )
             else:
                 counts[subdir] = 0
             continue
@@ -210,12 +233,22 @@ def _count_output_artifacts(project_root: Path, *, observation: dict[str, Any] |
         # Preserve the actual original basename-membership policy, including
         # on case-insensitive hosts; direct lookup of a differently cased
         # filename would count a name the original iterator did not select.
-        paths = {path.name: path for path in dir_path.iterdir() if path.name in filenames} if parent_is_dir else {}
+        paths = (
+            {path.name: path for path in dir_path.iterdir() if path.name in filenames}
+            if parent_is_dir
+            else {}
+        )
         rows = []
         for name in sorted(filenames):
             path = paths.get(name)
             if path is None:
-                rows.append({"path": f"output/{subdir}/{name}", "kind": "absent", "is_file": False})
+                rows.append(
+                    {
+                        "path": f"output/{subdir}/{name}",
+                        "kind": "absent",
+                        "is_file": False,
+                    }
+                )
                 continue
             before = path.lstat()
             is_file = path.is_file()
@@ -227,8 +260,17 @@ def _count_output_artifacts(project_root: Path, *, observation: dict[str, Any] |
                 before.st_size,
                 before.st_mtime_ns,
                 before.st_ctime_ns,
-            ) != (after.st_dev, after.st_ino, after.st_mode, after.st_size, after.st_mtime_ns, after.st_ctime_ns):
-                raise ValueError("Code selected artifact changed during its actual metadata type observation")
+            ) != (
+                after.st_dev,
+                after.st_ino,
+                after.st_mode,
+                after.st_size,
+                after.st_mtime_ns,
+                after.st_ctime_ns,
+            ):
+                raise ValueError(
+                    "Code selected artifact changed during its actual metadata type observation"
+                )
             kind = (
                 "regular"
                 if stat.S_ISREG(before.st_mode)
@@ -238,7 +280,9 @@ def _count_output_artifacts(project_root: Path, *, observation: dict[str, Any] |
                 if stat.S_ISLNK(before.st_mode)
                 else "other"
             )
-            rows.append({"path": f"output/{subdir}/{name}", "kind": kind, "is_file": is_file})
+            rows.append(
+                {"path": f"output/{subdir}/{name}", "kind": kind, "is_file": is_file}
+            )
         if parent_before is not None:
             parent_after = dir_path.stat()
             if (
@@ -254,7 +298,9 @@ def _count_output_artifacts(project_root: Path, *, observation: dict[str, Any] |
                 parent_after.st_mtime_ns,
                 parent_after.st_ctime_ns,
             ):
-                raise ValueError("Code selected artifact directory changed during its actual census")
+                raise ValueError(
+                    "Code selected artifact directory changed during its actual census"
+                )
         counts[subdir] = sum(1 for row in rows if row["is_file"])
         observation.setdefault("artifact_census", []).append(
             {
@@ -297,11 +343,15 @@ def _parse_solution_vector(value: str) -> list[float]:
     """Parse the semicolon-delimited solution format emitted by the CSV writer."""
     parts = [part.strip() for part in value.split(";")]
     if not parts or any(not part for part in parts):
-        raise ValueError(f"solution must contain one or more numeric values, got {value!r}")
+        raise ValueError(
+            f"solution must contain one or more numeric values, got {value!r}"
+        )
     try:
         solution = [float(part) for part in parts]
     except ValueError as exc:
-        raise ValueError(f"solution must contain numeric values, got {value!r}") from exc
+        raise ValueError(
+            f"solution must contain numeric values, got {value!r}"
+        ) from exc
     if not all(np.isfinite(component) for component in solution):
         raise ValueError(f"solution must contain finite values, got {value!r}")
     return solution
@@ -309,13 +359,21 @@ def _parse_solution_vector(value: str) -> list[float]:
 
 def _format_table_number(value: float, *, precision: int = 4) -> str:
     """Keep large finite research values readable without changing their data."""
-    return f"{value:.{precision}e}" if math.isfinite(value) and abs(value) >= 1e6 else f"{value:.{precision}f}"
+    return (
+        f"{value:.{precision}e}"
+        if math.isfinite(value) and abs(value) >= 1e6
+        else f"{value:.{precision}f}"
+    )
 
 
-def _format_solution_vector(solution: list[float], *, precision: int = 4, compact_large: bool = False) -> str:
+def _format_solution_vector(
+    solution: list[float], *, precision: int = 4, compact_large: bool = False
+) -> str:
     """Format scalar solutions compactly and vector solutions unambiguously."""
     formatted = [
-        _format_table_number(value, precision=precision) if compact_large else f"{value:.{precision}f}"
+        _format_table_number(value, precision=precision)
+        if compact_large
+        else f"{value:.{precision}f}"
         for value in solution
     ]
     return formatted[0] if len(formatted) == 1 else "[" + ", ".join(formatted) + "]"
@@ -326,7 +384,9 @@ def _format_solution_vector(solution: list[float], *, precision: int = 4, compac
 # ---------------------------------------------------------------------------
 
 
-def generate_variables(project_root: Path, *, require_analysis_outputs: bool = False) -> dict[str, str]:
+def generate_variables(
+    project_root: Path, *, require_analysis_outputs: bool = False
+) -> dict[str, str]:
     """Generate all manuscript variables from config and analysis outputs.
 
     Reads ``docs/manuscript/config.yaml`` and analysis outputs from ``output/``.
@@ -351,18 +411,25 @@ def generate_variables(project_root: Path, *, require_analysis_outputs: bool = F
     """
     config = _load_config(project_root)
     exp_cfg = load_experiment_config(project_root)
-    results = _load_optimization_results(project_root, required=require_analysis_outputs)
+    results = _load_optimization_results(
+        project_root, required=require_analysis_outputs
+    )
     if require_analysis_outputs:
         refresh = "Run scripts/optimization_analysis.py with the current experiment configuration."
         try:
             reported_steps = tuple(float(row["step_size"]) for row in results)
             iterations = tuple(int(row["iterations"]) for row in results)
         except (KeyError, TypeError, ValueError) as exc:
-            raise ValueError(f"Invalid step sizes or iteration counts in optimization_results.csv. {refresh}") from exc
+            raise ValueError(
+                f"Invalid step sizes or iteration counts in optimization_results.csv. {refresh}"
+            ) from exc
         if reported_steps != exp_cfg.step_sizes or any(
             count < 0
             or count > exp_cfg.max_iterations
-            or (row.get("termination_reason") == "max_iterations" and count != exp_cfg.max_iterations)
+            or (
+                row.get("termination_reason") == "max_iterations"
+                and count != exp_cfg.max_iterations
+            )
             for row, count in zip(results, iterations, strict=True)
         ):
             raise ValueError(
@@ -370,7 +437,9 @@ def generate_variables(project_root: Path, *, require_analysis_outputs: bool = F
             )
     stability = _load_json_report(project_root, "stability_analysis.json")
     metadata_observation = analysis_metadata_observation(project_root)
-    artifact_counts = _count_output_artifacts(project_root, observation=metadata_observation)
+    artifact_counts = _count_output_artifacts(
+        project_root, observation=metadata_observation
+    )
 
     variables: dict[str, str] = {}
 
@@ -384,13 +453,17 @@ def generate_variables(project_root: Path, *, require_analysis_outputs: bool = F
     variables["CONFIG_MIN_STEP_SIZE"] = str(min(step_sizes))
     variables["CONFIG_MAX_STEP_SIZE"] = str(max(step_sizes))
 
-    bullets = [f"- $\\alpha = {float(s)}$ ({_step_agency_label(float(s))})" for s in step_sizes]
+    bullets = [
+        f"- $\\alpha = {float(s)}$ ({_step_agency_label(float(s))})" for s in step_sizes
+    ]
     variables["CONFIG_STEP_SIZES_BULLETS"] = "\n".join(bullets)
 
     variables["CONFIG_INITIAL_POINT"] = str(exp_cfg.initial_point)
     variables["CONFIG_MAX_ITERATIONS"] = str(exp_cfg.max_iterations)
     variables["CONFIG_TOLERANCE"] = _format_sci(float(exp_cfg.tolerance))
-    variables["CONFIG_CONVERGENCE_TOL"] = _format_sci(float(exp_cfg.convergence_tolerance))
+    variables["CONFIG_CONVERGENCE_TOL"] = _format_sci(
+        float(exp_cfg.convergence_tolerance)
+    )
 
     variables["CONFIG_QUADRATIC_A"] = str(list(exp_cfg.quadratic_A))
     variables["CONFIG_QUADRATIC_B"] = str(list(exp_cfg.quadratic_b))
@@ -399,7 +472,9 @@ def generate_variables(project_root: Path, *, require_analysis_outputs: bool = F
     stability_steps = list(exp_cfg.stability_step_sizes)
     variables["CONFIG_NUM_STABILITY_STARTS"] = str(len(stability_starts))
     variables["CONFIG_NUM_STABILITY_STEPS"] = str(len(stability_steps))
-    variables["CONFIG_STABILITY_CELLS"] = str(len(stability_starts) * len(stability_steps))
+    variables["CONFIG_STABILITY_CELLS"] = str(
+        len(stability_starts) * len(stability_steps)
+    )
     variables["CONFIG_STABILITY_MIN_STEP"] = str(min(stability_steps))
     variables["CONFIG_STABILITY_MAX_STEP"] = str(max(stability_steps))
 
@@ -411,7 +486,9 @@ def generate_variables(project_root: Path, *, require_analysis_outputs: bool = F
     # ---- Results-derived ----
     if results:
         x_star, f_star = quadratic_optimum(exp_cfg.A_array(), exp_cfg.b_array())
-        variables["RESULT_OPTIMUM_X"] = _format_solution_vector([float(v) for v in x_star], precision=1)
+        variables["RESULT_OPTIMUM_X"] = _format_solution_vector(
+            [float(v) for v in x_star], precision=1
+        )
         variables["RESULT_OPTIMUM_F"] = f"{f_star:.1f}"
 
         iterations_list = [int(r["iterations"]) for r in results]
@@ -420,22 +497,30 @@ def generate_variables(project_root: Path, *, require_analysis_outputs: bool = F
         variables["RESULT_MIN_ITERATIONS"] = str(min(iterations_list))
         variables["RESULT_MAX_ITERATIONS"] = str(max(iterations_list))
         variables["RESULT_AVG_ITERATIONS"] = f"{np.mean(iterations_list):.0f}"
-        variables["RESULT_ALL_CONVERGED"] = "Yes" if all(c == "True" for c in converged_list) else "No"
+        variables["RESULT_ALL_CONVERGED"] = (
+            "Yes" if all(c == "True" for c in converged_list) else "No"
+        )
 
         n_converged = sum(1 for c in converged_list if c == "True")
         variables["RESULT_NUM_CONVERGED"] = str(n_converged)
         variables["RESULT_CONVERGED_STEP_SIZES"] = ", ".join(
             r["step_size"] for r in results if r["converged"] == "True"
         )
-        variables["RESULT_DIVERGED_STEP_SIZES"] = ", ".join(r["step_size"] for r in results if r["converged"] != "True")
+        variables["RESULT_DIVERGED_STEP_SIZES"] = ", ".join(
+            r["step_size"] for r in results if r["converged"] != "True"
+        )
 
         table_rows = []
         for r in results:
-            sol = _format_solution_vector(_parse_solution_vector(r["solution"]), compact_large=True)
+            sol = _format_solution_vector(
+                _parse_solution_vector(r["solution"]), compact_large=True
+            )
             obj = float(r["objective_value"])
             iters = int(r["iterations"])
             conv = "Yes" if r["converged"] == "True" else "No"
-            termination_reason = r.get("termination_reason") or ("converged" if conv == "Yes" else "unknown")
+            termination_reason = r.get("termination_reason") or (
+                "converged" if conv == "Yes" else "unknown"
+            )
             table_rows.append(
                 f"| {float(r['step_size']):.2f}          "
                 f"| {sol:<16} "
@@ -451,20 +536,28 @@ def generate_variables(project_root: Path, *, require_analysis_outputs: bool = F
             rho = abs(1 - alpha)
             if 0 < rho < 1:
                 iters_for_eps = int(np.ceil(np.log(1e-6) / np.log(rho)))
-                status = f"requiring ~{iters_for_eps} iterations for $\\epsilon = 10^{{-6}}$"
+                status = (
+                    f"requiring ~{iters_for_eps} iterations for $\\epsilon = 10^{{-6}}$"
+                )
             elif rho >= 1:
                 status = "**divergent**"
             else:
                 status = "converges in one step ($\\rho = 0$)"
-            factor_bullets.append(f"- $\\alpha = {alpha}$: $\\rho \\approx {rho:.2f}$, {status}")
+            factor_bullets.append(
+                f"- $\\alpha = {alpha}$: $\\rho \\approx {rho:.2f}$, {status}"
+            )
         variables["RESULT_CONVERGENCE_FACTORS"] = "\n".join(factor_bullets)
 
         best_idx = iterations_list.index(min(iterations_list))
         worst_idx = iterations_list.index(max(iterations_list))
         variables["RESULT_BEST_STEP_SIZE"] = str(float(results[best_idx]["step_size"]))
-        variables["RESULT_WORST_STEP_SIZE"] = str(float(results[worst_idx]["step_size"]))
+        variables["RESULT_WORST_STEP_SIZE"] = str(
+            float(results[worst_idx]["step_size"])
+        )
     else:
-        logger.warning("No optimization results available — using fallback sentinel values")
+        logger.warning(
+            "No optimization results available — using fallback sentinel values"
+        )
         for key in (
             "RESULT_OPTIMUM_X",
             "RESULT_OPTIMUM_F",
@@ -496,7 +589,9 @@ def generate_variables(project_root: Path, *, require_analysis_outputs: bool = F
     variables["CONFIG_HASH"] = _compute_config_hash(project_root)
     # Deterministic when SOURCE_DATE_EPOCH is set (pipeline deterministic mode)
     # so the rendered manuscript is byte-stable; wall-clock otherwise.
-    variables["GENERATION_TIMESTAMP"] = _build_timestamp(observation=metadata_observation)
+    variables["GENERATION_TIMESTAMP"] = _build_timestamp(
+        observation=metadata_observation
+    )
     variables["PYTHON_VERSION"] = platform.python_version()
     variables["NUMPY_VERSION"] = np.__version__
     system, machine = platform.system(), platform.machine()
@@ -517,7 +612,9 @@ def generate_variables(project_root: Path, *, require_analysis_outputs: bool = F
 
     # ---- Author / keyword metadata ----
     authors = config.get("authors", [])
-    variables["CONFIG_FIRST_AUTHOR"] = authors[0].get("name", "Unknown") if authors else "Unknown"
+    variables["CONFIG_FIRST_AUTHOR"] = (
+        authors[0].get("name", "Unknown") if authors else "Unknown"
+    )
     variables["CONFIG_KEYWORDS"] = ", ".join(config.get("keywords", []))
 
     logger.info("Generated %d manuscript variables", len(variables))
@@ -539,7 +636,9 @@ def save_variables(variables: dict[str, str], output_path: Path) -> Path:
     write_analysis_bytes(
         project_root(),
         output_path,
-        json.dumps(variables, indent=2, sort_keys=True, ensure_ascii=False).replace("\n", os.linesep).encode("utf-8"),
+        json.dumps(variables, indent=2, sort_keys=True, ensure_ascii=False)
+        .replace("\n", os.linesep)
+        .encode("utf-8"),
     )
     logger.info("Saved %d variables to %s", len(variables), output_path)
     return output_path
