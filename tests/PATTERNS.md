@@ -148,7 +148,7 @@ uv run pytest projects/templates/template_code_project/tests/ \
     --cov-report=html
 ```
 
-The `pyproject.toml` enforces `fail_under = 90` as the CI gate. Live achieved coverage is tracked in [`docs/_generated/COUNTS.md`](../../../../docs/_generated/COUNTS.md). Do not delete tests to make a coverage number work — fix the gap.
+The `pyproject.toml` enforces `fail_under = 90` as the CI gate. Live achieved coverage is tracked in [`docs/_generated/COUNTS.md`](https://github.com/docxology/template/blob/main/docs/_generated/COUNTS.md). Do not delete tests to make a coverage number work — fix the gap.
 
 ## Determinism
 

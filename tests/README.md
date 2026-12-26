@@ -37,7 +37,7 @@ All test files live in cluster subdirectories mirroring
 | `test_scripts_smoke.py` | Auxiliary scripts (`generate_api_docs.py`, `00_preflight.py`) |
 | `test_documentation.py` | `core/documentation.py` API reference helpers |
 
-Live test count and coverage: [`docs/_generated/COUNTS.md`](../../../../docs/_generated/COUNTS.md).
+Live test count and coverage: [`docs/_generated/COUNTS.md`](https://github.com/docxology/template/blob/main/docs/_generated/COUNTS.md).
 
 ## Architecture
 
