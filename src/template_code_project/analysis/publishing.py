@@ -20,7 +20,9 @@ from ._infra import (
 from .experiments import _project_root
 
 
-def extract_optimization_metadata(results: dict[float, OptimizationResult]) -> dict[str, Any] | None:
+def extract_optimization_metadata(
+    results: dict[float, OptimizationResult],
+) -> dict[str, Any] | None:
     """Extract publication metadata from optimization results."""
     try:
         best_step_size = min(results.keys(), key=lambda k: results[k].objective_value)
@@ -58,7 +60,9 @@ def generate_citations_from_metadata(metadata: dict[str, Any]) -> dict[str, str]
         pub_metadata = PublicationMetadata(
             title=metadata["title"],
             authors=["Optimization Analysis Pipeline"],
-            abstract=metadata.get("description", "Optimization algorithm performance analysis"),
+            abstract=metadata.get(
+                "description", "Optimization algorithm performance analysis"
+            ),
             keywords=["optimization", "gradient descent", "numerical analysis"],
             publication_date="2026-01-01",
             license="MIT",
@@ -73,7 +77,9 @@ def generate_citations_from_metadata(metadata: dict[str, Any]) -> dict[str, str]
         return None
 
 
-def save_publishing_materials(metadata: dict[str, Any], citations: dict[str, str] | None = None) -> None:
+def save_publishing_materials(
+    metadata: dict[str, Any], citations: dict[str, str] | None = None
+) -> None:
     """Save publishing materials to output directory."""
     try:
         output_dir = _project_root() / "output" / "citations"

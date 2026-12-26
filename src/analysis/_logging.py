@@ -2,4 +2,8 @@
 
 from __future__ import annotations
 
-from template_code_project.analysis._logging import *  # noqa: F401,F403
+from template_code_project.analysis._logging import get_logger as get_logger
+
+__all__ = [
+    "get_logger",
+]

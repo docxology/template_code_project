@@ -11,10 +11,17 @@ from ..core.experiment_config import ExperimentConfig
 from ..core._runtime import save_analysis_figure
 from ..core.optimizer import quadratic_optimum
 from .viz_config import VIZ_CONFIG, agency_category
-from ..core._runtime import experiment_config, get_logger, project_root, save_figure_data
+from ..core._runtime import (
+    experiment_config,
+    get_logger,
+    project_root,
+    save_figure_data,
+)
 
 
-def generate_convergence_plot(results: Any, config: ExperimentConfig | None = None) -> Any:
+def generate_convergence_plot(
+    results: Any, config: ExperimentConfig | None = None
+) -> Any:
     """Generate convergence plot showing objective value vs iteration."""
     logger = get_logger()
     logger.info("Generating convergence plot...")
@@ -64,7 +71,9 @@ def generate_convergence_plot(results: Any, config: ExperimentConfig | None = No
     )
     ax.set_xlabel("Iteration")
     ax.set_ylabel("Objective Value f(x)")
-    ax.set_title("Gradient Descent Convergence Analysis\nQuadratic Minimization", pad=15)
+    ax.set_title(
+        "Gradient Descent Convergence Analysis\nQuadratic Minimization", pad=15
+    )
     ax.legend(
         loc="upper right",
         fontsize=VIZ_CONFIG["fonts"]["legend"],
@@ -79,15 +88,21 @@ def generate_convergence_plot(results: Any, config: ExperimentConfig | None = No
     plot_path = output_dir / "convergence_plot.png"
     dpi = VIZ_CONFIG["figure"]["dpi"]
     if not save_analysis_figure(project_root("src.figures"), plot_path, fig, dpi=dpi):
-        plt.savefig(plot_path, dpi=dpi, bbox_inches="tight", facecolor="white", edgecolor="none")
+        plt.savefig(
+            plot_path, dpi=dpi, bbox_inches="tight", facecolor="white", edgecolor="none"
+        )
     plt.close()
 
-    save_figure_data(plot_data, "convergence_plot", project_root("src.figures") / "output")
+    save_figure_data(
+        plot_data, "convergence_plot", project_root("src.figures") / "output"
+    )
     logger.info("Saved convergence plot to: %s", plot_path)
     return plot_path
 
 
-def generate_convergence_rate_plot(results: Any, config: ExperimentConfig | None = None) -> Any:
+def generate_convergence_rate_plot(
+    results: Any, config: ExperimentConfig | None = None
+) -> Any:
     """Generate convergence rate comparison plot."""
     logger = get_logger()
     logger.info("Generating convergence rate comparison plot...")
@@ -123,7 +138,9 @@ def generate_convergence_rate_plot(results: Any, config: ExperimentConfig | None
 
     ax.set_xlabel("Iteration")
     ax.set_ylabel("Absolute Error |f(x) − f(x*)|")
-    ax.set_title("Convergence Rate Comparison\nLinear Convergence on Logarithmic Scale", pad=15)
+    ax.set_title(
+        "Convergence Rate Comparison\nLinear Convergence on Logarithmic Scale", pad=15
+    )
     ax.legend(
         loc="upper right",
         fontsize=VIZ_CONFIG["fonts"]["legend"],
@@ -146,7 +163,9 @@ def generate_convergence_rate_plot(results: Any, config: ExperimentConfig | None
         xycoords="axes fraction",
         fontsize=VIZ_CONFIG["fonts"]["annotation"],
         color=VIZ_CONFIG["colors"]["neutral"],
-        bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=0.8, edgecolor="none"),
+        bbox=dict(
+            boxstyle="round,pad=0.3", facecolor="white", alpha=0.8, edgecolor="none"
+        ),
     )
     plt.tight_layout()
 
@@ -155,7 +174,9 @@ def generate_convergence_rate_plot(results: Any, config: ExperimentConfig | None
     plot_path = output_dir / "convergence_rate_comparison.png"
     dpi = VIZ_CONFIG["figure"]["dpi"]
     if not save_analysis_figure(project_root("src.figures"), plot_path, fig, dpi=dpi):
-        plt.savefig(plot_path, dpi=dpi, bbox_inches="tight", facecolor="white", edgecolor="none")
+        plt.savefig(
+            plot_path, dpi=dpi, bbox_inches="tight", facecolor="white", edgecolor="none"
+        )
     plt.close()
 
     logger.info("Saved convergence rate comparison plot to: %s", plot_path)

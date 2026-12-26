@@ -66,7 +66,9 @@ def run_analysis_pipeline(
             log_warning("System health check failed:")
             for check_name, check_result in health_status.get("checks", {}).items():
                 if check_result.get("status") != "healthy":
-                    log_warning(f"  - {check_name}: {check_result.get('error', 'unknown error')}")
+                    log_warning(
+                        f"  - {check_name}: {check_result.get('error', 'unknown error')}"
+                    )
         else:
             log_info("System health check passed")
 
@@ -80,7 +82,9 @@ def run_analysis_pipeline(
 
         log_info("Generating traditional analysis outputs...")
         convergence_plot = generate_convergence_plot(results, config=exp_config)
-        sensitivity_plot = generate_step_size_sensitivity_plot(results, config=exp_config)
+        sensitivity_plot = generate_step_size_sensitivity_plot(
+            results, config=exp_config
+        )
         rate_plot = generate_convergence_rate_plot(results, config=exp_config)
         complexity_plot = generate_complexity_visualization(results, config=exp_config)
         data_path = save_optimization_results(results)
@@ -112,7 +116,9 @@ def run_analysis_pipeline(
         log_info("Publishing integration demonstration...")
         try:
             if publishing_metadata:
-                log_info("Publishing interfaces available: Zenodo, arXiv, GitHub releases")
+                log_info(
+                    "Publishing interfaces available: Zenodo, arXiv, GitHub releases"
+                )
                 log_info("Publication metadata extracted and formatted")
         except (OSError, ValueError) as e:
             log_warning(f"Publishing demonstration failed: {e}")
@@ -129,7 +135,9 @@ def run_analysis_pipeline(
         log_info(f"Generated benchmark visualization: {benchmark_plot}")
         log_info(f"Generated validation report: {validation_report_path}")
         log_info("Generated publishing materials and citations")
-        log_success("Optimization analysis pipeline completed successfully", logger=logger)
+        log_success(
+            "Optimization analysis pipeline completed successfully", logger=logger
+        )
 
     except ImportError as e:
         logger.error("Import error: %s", e, exc_info=True)

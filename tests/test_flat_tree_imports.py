@@ -74,3 +74,38 @@ def test_manuscript_config_path_resolves_to_existing_file() -> None:
     config_path = manuscript_config_path(PROJECT_ROOT)
     assert config_path == PROJECT_ROOT / "docs" / "manuscript" / "config.yaml"
     assert config_path.is_file()
+
+
+def test_every_flat_compatibility_shim_uses_explicit_reexports() -> None:
+    """Every compatibility shim must use explicit imports and preserve identity."""
+    import ast
+    import importlib
+
+    shims = [
+        path
+        for path in sorted((PROJECT_ROOT / "src").rglob("*.py"))
+        if path.read_text(encoding="utf-8").startswith('"""Compatibility shim')
+    ]
+    assert len(shims) >= 20
+    for path in shims:
+        text = path.read_text(encoding="utf-8")
+        assert "import *" not in text, path
+        relative = path.relative_to(PROJECT_ROOT).with_suffix("")
+        parts = list(relative.parts)
+        if parts[-1] == "__init__":
+            parts = parts[:-1]
+        module_name = ".".join(parts)
+        shim = importlib.import_module(module_name)
+        target = None
+        for node in ast.parse(text).body:
+            if (
+                isinstance(node, ast.ImportFrom)
+                and node.module
+                and node.module.startswith("template_code_project")
+            ):
+                target = importlib.import_module(node.module)
+                break
+        assert target is not None, path
+        assert getattr(shim, "__all__", None), path
+        for name in shim.__all__:
+            assert getattr(shim, name) is getattr(target, name), (path, name)

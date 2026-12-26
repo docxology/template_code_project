@@ -14,7 +14,9 @@ from .viz_config import VIZ_CONFIG
 from ..core._runtime import experiment_config, get_logger, project_root
 
 
-def generate_step_size_sensitivity_plot(results: Any, config: ExperimentConfig | None = None) -> Any:
+def generate_step_size_sensitivity_plot(
+    results: Any, config: ExperimentConfig | None = None
+) -> Any:
     """Plot termination iterations and objective values across the sensitivity grid."""
     del results  # sweep uses unified α grid from sweeps.sensitivity_sweep
     logger = get_logger()
@@ -51,7 +53,9 @@ def generate_step_size_sensitivity_plot(results: Any, config: ExperimentConfig |
     ax1.set_xscale("log")
     ax1.set_yscale("log")
 
-    ax1.axhline(cfg.max_iterations, linestyle="--", color=color_secondary, label="Iteration cap")
+    ax1.axhline(
+        cfg.max_iterations, linestyle="--", color=color_secondary, label="Iteration cap"
+    )
     ax1.legend(loc="best")
     middle = len(sweep_alphas) // 2
     for x, y in [
@@ -67,7 +71,9 @@ def generate_step_size_sensitivity_plot(results: Any, config: ExperimentConfig |
             ha="center",
             fontsize=VIZ_CONFIG["fonts"]["annotation"],
             fontweight="bold",
-            bbox=dict(boxstyle="round,pad=0.2", facecolor="white", alpha=0.8, edgecolor="none"),
+            bbox=dict(
+                boxstyle="round,pad=0.2", facecolor="white", alpha=0.8, edgecolor="none"
+            ),
         )
 
     ax2.plot(
@@ -110,7 +116,9 @@ def generate_step_size_sensitivity_plot(results: Any, config: ExperimentConfig |
     plot_path = output_dir / "step_size_sensitivity.png"
     dpi = VIZ_CONFIG["figure"]["dpi"]
     if not save_analysis_figure(project_root("src.figures"), plot_path, fig, dpi=dpi):
-        plt.savefig(plot_path, dpi=dpi, bbox_inches="tight", facecolor="white", edgecolor="none")
+        plt.savefig(
+            plot_path, dpi=dpi, bbox_inches="tight", facecolor="white", edgecolor="none"
+        )
     plt.close()
 
     logger.info("Saved step size sensitivity plot to: %s", plot_path)

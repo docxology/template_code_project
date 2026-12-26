@@ -241,7 +241,12 @@ def compare_algorithms(
     >>> print(report.best_variant.name)
     """
     from ..core.experiment_config import load_experiment_config
-    from ..core.optimizer import compute_gradient, gradient_descent, quadratic_function, quadratic_optimum
+    from ..core.optimizer import (
+        compute_gradient,
+        gradient_descent,
+        quadratic_function,
+        quadratic_optimum,
+    )
     from .experiments import _project_root
 
     cfg = config or load_experiment_config(_project_root())
@@ -283,8 +288,12 @@ def compare_algorithms(
         # Optional stability per variant
         stab_score: float | None = None
         if stability_check:
-            test_inputs = [np.array([float(p)]) for p in cfg.stability_starting_points[:4]]
-            stab_score, _max_err, _recs = _stability_score_from_runs(test_inputs, A, b, step_size=float(step_size))
+            test_inputs = [
+                np.array([float(p)]) for p in cfg.stability_starting_points[:4]
+            ]
+            stab_score, _max_err, _recs = _stability_score_from_runs(
+                test_inputs, A, b, step_size=float(step_size)
+            )
 
         variants.append(
             AlgorithmVariant(
@@ -314,16 +323,24 @@ def compare_algorithms(
 
     best_variant = ranked_variants[0] if ranked_variants else variants[0]
 
-    convergence_summary = 100.0 * sum(1 for v in variants if v.converged) / len(variants) if variants else 0.0
+    convergence_summary = (
+        100.0 * sum(1 for v in variants if v.converged) / len(variants)
+        if variants
+        else 0.0
+    )
 
     objectives = [v.final_objective for v in variants]
     objective_spread = float(np.ptp(objectives)) if len(objectives) > 1 else 0.0
 
-    mean_iterations = float(np.mean([v.iterations for v in variants])) if variants else 0.0
+    mean_iterations = (
+        float(np.mean([v.iterations for v in variants])) if variants else 0.0
+    )
 
     converged_by_iter = sorted(converged_variants, key=lambda v: v.iterations)
     fastest_convergence = converged_by_iter[0].name if converged_by_iter else "none"
-    slowest_convergence = converged_by_iter[-1].name if len(converged_by_iter) > 1 else "none"
+    slowest_convergence = (
+        converged_by_iter[-1].name if len(converged_by_iter) > 1 else "none"
+    )
 
     ranking_table = [
         {
@@ -469,7 +486,9 @@ def multi_factor_analysis(
         test_inputs = [np.array([float(p)]) for p in cfg.stability_starting_points[:4]]
         per_variant_stab: list[float] = []
         for variant in variants:
-            score, _err, _recs = _stability_score_from_runs(test_inputs, A, b, step_size=variant.step_size)
+            score, _err, _recs = _stability_score_from_runs(
+                test_inputs, A, b, step_size=variant.step_size
+            )
             per_variant_stab.append(score)
         stability_factor = float(np.mean(per_variant_stab)) if per_variant_stab else 0.0
 
@@ -480,7 +499,11 @@ def multi_factor_analysis(
 
     # --- Factor 4: Efficiency ---
     max_iter = float(cfg.max_iterations)
-    mean_iter_fraction = float(np.mean([v.iterations for v in variants])) / max_iter if max_iter > 0 else 1.0
+    mean_iter_fraction = (
+        float(np.mean([v.iterations for v in variants])) / max_iter
+        if max_iter > 0
+        else 1.0
+    )
     efficiency_factor = convergence_factor * max(0.0, 1.0 - mean_iter_fraction)
 
     # --- Composite score ---
@@ -515,7 +538,9 @@ def multi_factor_analysis(
             "increase max_iterations."
         )
     if not recommendations:
-        recommendations.append(f"All factors are within acceptable ranges (composite score: {composite_score:.3f}).")
+        recommendations.append(
+            f"All factors are within acceptable ranges (composite score: {composite_score:.3f})."
+        )
 
     # --- Best overall variant ---
     # Pick the converged variant with highest weighted score per variant:
@@ -536,7 +561,9 @@ def multi_factor_analysis(
             "raw": convergence_factor,
             "weight": weights["convergence"],
             "weighted": weights["convergence"] * convergence_factor,
-            "n_converged": int(comparison.convergence_summary / 100.0 * len(variants) + 0.5),
+            "n_converged": int(
+                comparison.convergence_summary / 100.0 * len(variants) + 0.5
+            ),
             "n_total": len(variants),
         },
         "stability": {

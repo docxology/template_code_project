@@ -9,7 +9,11 @@ from ..core._runtime import write_analysis_bytes
 
 try:
     from ..core.experiment_config import ExperimentConfig, load_experiment_config
-    from ..core.optimizer import OptimizationResult, make_quadratic_problem, gradient_descent
+    from ..core.optimizer import (
+        OptimizationResult,
+        make_quadratic_problem,
+        gradient_descent,
+    )
 except ImportError:  # pragma: no cover
     from experiment_config import ExperimentConfig, load_experiment_config  # type: ignore[no-redef]
     from optimizer import OptimizationResult, make_quadratic_problem, gradient_descent  # type: ignore[no-redef]
@@ -50,7 +54,11 @@ def run_convergence_experiment(
             verbose=False,
         )
         results[float(step_size)] = result
-        logger.info("  Converged: %s, Final value: %.4f", result.converged, result.objective_value)
+        logger.info(
+            "  Converged: %s, Final value: %.4f",
+            result.converged,
+            result.objective_value,
+        )
         if on_step is not None:
             on_step(float(step_size), result)
 
@@ -67,7 +75,9 @@ def save_optimization_results(results: dict[float, OptimizationResult]) -> Path:
     data_path = output_dir / "optimization_results.csv"
 
     with StringIO(newline="") as f:
-        f.write("step_size,solution,objective_value,iterations,converged,gradient_norm,termination_reason\n")
+        f.write(
+            "step_size,solution,objective_value,iterations,converged,gradient_norm,termination_reason\n"
+        )
         for step_size, result in results.items():
             solution_str = ";".join(f"{v:.6f}" for v in result.solution)
             f.write(

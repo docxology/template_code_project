@@ -9,7 +9,9 @@ from contextvars import ContextVar
 from pathlib import Path
 
 _DEFAULT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
-_PROJECT_ROOT_OVERRIDE: ContextVar[Path | None] = ContextVar("template_code_project_root", default=None)
+_PROJECT_ROOT_OVERRIDE: ContextVar[Path | None] = ContextVar(
+    "template_code_project_root", default=None
+)
 
 
 def manuscript_config_path(project_root: Path) -> Path:

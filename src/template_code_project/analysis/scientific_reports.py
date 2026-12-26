@@ -14,10 +14,20 @@ from ..core._runtime import write_analysis_bytes
 
 try:
     from ..core.experiment_config import ExperimentConfig, load_experiment_config
-    from ..core.optimizer import compute_gradient, gradient_descent, quadratic_function, quadratic_optimum
+    from ..core.optimizer import (
+        compute_gradient,
+        gradient_descent,
+        quadratic_function,
+        quadratic_optimum,
+    )
 except ImportError:  # pragma: no cover
     from experiment_config import ExperimentConfig, load_experiment_config  # type: ignore[no-redef]
-    from optimizer import compute_gradient, gradient_descent, quadratic_function, quadratic_optimum  # type: ignore[no-redef]
+    from optimizer import (
+        compute_gradient,
+        gradient_descent,
+        quadratic_function,
+        quadratic_optimum,
+    )  # type: ignore[no-redef]
 
 from ._infra import ValidationError
 from ._logging import get_logger
@@ -53,7 +63,9 @@ def _stability_score_from_runs(
         )
         errors.append(abs(result.objective_value - optimal_value))
     max_error = max(errors)
-    score = 1.0 if max_error < 1e-6 else max(0.0, 1.0 - np.log10(max_error + 1e-16) / 16)
+    score = (
+        1.0 if max_error < 1e-6 else max(0.0, 1.0 - np.log10(max_error + 1e-16) / 16)
+    )
     recommendations = [] if max_error < 1e-6 else ["Consider adaptive step size"]
     return float(score), max_error, recommendations
 
@@ -90,13 +102,17 @@ def _canonical_benchmark_payload(
     diagnostic_iterations: int,
 ) -> dict[str, Any]:
     """Build byte-stable benchmark facts without host-dependent measurements."""
-    objective_values = [float(quadratic_function(test_input, A, b)) for test_input in test_inputs]
+    objective_values = [
+        float(quadratic_function(test_input, A, b)) for test_input in test_inputs
+    ]
     observations = [
         {
             "input": [float(value) for value in test_input],
             "objective_value": objective_value,
         }
-        for test_input, objective_value in zip(test_inputs, objective_values, strict=True)
+        for test_input, objective_value in zip(
+            test_inputs, objective_values, strict=True
+        )
     ]
     return {
         "schema_version": "template_code_project/performance_benchmark/v2",
@@ -106,7 +122,9 @@ def _canonical_benchmark_payload(
         "observations": observations,
         "checks": {
             "all_inputs_evaluated": len(observations) == len(test_inputs),
-            "all_objective_values_finite": all(np.isfinite(objective_value) for objective_value in objective_values),
+            "all_objective_values_finite": all(
+                np.isfinite(objective_value) for objective_value in objective_values
+            ),
         },
         "timing_policy": BENCHMARK_TIMING_POLICY,
         "result_summary": (
@@ -143,9 +161,13 @@ def run_stability_analysis(config: ExperimentConfig | None = None) -> Path:
     output_dir = _root() / "output" / "reports"
     output_dir.mkdir(parents=True, exist_ok=True)
     stability_path = output_dir / "stability_analysis.json"
-    write_analysis_bytes(_root(), stability_path, json.dumps(stability_data, indent=2).encode("utf-8"))
+    write_analysis_bytes(
+        _root(), stability_path, json.dumps(stability_data, indent=2).encode("utf-8")
+    )
 
-    logger.info("Stability analysis complete - Score: %.2f", stability_data["stability_score"])
+    logger.info(
+        "Stability analysis complete - Score: %.2f", stability_data["stability_score"]
+    )
     logger.info("Saved stability report to: %s", stability_path)
     return stability_path
 
@@ -185,7 +207,9 @@ def run_performance_benchmarking(config: ExperimentConfig | None = None) -> Path
         encoding="utf-8",
     )
 
-    logger.info("Runtime-only benchmark diagnostic complete - Avg time: %.6fs", avg_time)
+    logger.info(
+        "Runtime-only benchmark diagnostic complete - Avg time: %.6fs", avg_time
+    )
     logger.info("Saved benchmark report to: %s", benchmark_path)
     return benchmark_path
 
@@ -304,7 +328,10 @@ def register_figure(*, figure_manager_factory: Any = None) -> None:
                 label=label,
                 section="Results",
                 generated_by="optimization_analysis.py",
-                metadata={"alt_text": alt_text, "source": "template_code_project analysis pipeline"},
+                metadata={
+                    "alt_text": alt_text,
+                    "source": "template_code_project analysis pipeline",
+                },
             )
             logger.info("Registered figure with label: %s", label)
     except (OSError, ValueError, TypeError) as e:

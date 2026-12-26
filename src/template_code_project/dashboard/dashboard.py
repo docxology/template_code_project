@@ -14,7 +14,11 @@ from types import SimpleNamespace
 import numpy as np
 
 from ..core.experiment_config import load_experiment_config
-from ..core.project_paths import _DEFAULT_ROOT as PROJECT_ROOT, manuscript_config_path, project_output_dirs
+from ..core.project_paths import (
+    _DEFAULT_ROOT as PROJECT_ROOT,
+    manuscript_config_path,
+    project_output_dirs,
+)
 from .dashboard_panels import REPO_ROOT, build_dashboard
 from .dashboard_payload import compute_payload, load_yaml_defaults
 
@@ -68,8 +72,12 @@ def parse_dashboard_args(
         description="Build the interactive optimization dashboard.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("--step-sizes", type=float, nargs="+", default=list(cfg.step_sizes))
-    parser.add_argument("--A", type=float, nargs="+", default=[float(v) for v in a_diag])
+    parser.add_argument(
+        "--step-sizes", type=float, nargs="+", default=list(cfg.step_sizes)
+    )
+    parser.add_argument(
+        "--A", type=float, nargs="+", default=[float(v) for v in a_diag]
+    )
     parser.add_argument("--b", type=float, nargs="+", default=list(cfg.quadratic_b))
     parser.add_argument("--x0", type=float, nargs="+", default=[cfg.initial_point])
     parser.add_argument("--tol", type=float, default=float(cfg.tolerance))
@@ -81,18 +89,28 @@ def parse_dashboard_args(
     parser.add_argument("--landscape-x-max", type=float, default=5.0)
     parser.add_argument("--landscape-num", type=int, default=200)
     parser.add_argument("--html-out", type=Path, default=WEB_DIR / "dashboard.html")
-    parser.add_argument("--json-out", type=Path, default=DATA_DIR / "dashboard_payload.json")
-    parser.add_argument("--invariants-out", type=Path, default=REP_DIR / "dashboard_invariants.txt")
-    parser.add_argument("--summary-out", type=Path, default=REP_DIR / "dashboard_summary.txt")
+    parser.add_argument(
+        "--json-out", type=Path, default=DATA_DIR / "dashboard_payload.json"
+    )
+    parser.add_argument(
+        "--invariants-out", type=Path, default=REP_DIR / "dashboard_invariants.txt"
+    )
+    parser.add_argument(
+        "--summary-out", type=Path, default=REP_DIR / "dashboard_summary.txt"
+    )
     args = parser.parse_args(argv)
     if not args.step_sizes:
         parser.error("--step-sizes must list at least one positive α")
     if any(a <= 0 for a in args.step_sizes):
         parser.error("every --step-sizes value must be > 0")
     if len(args.A) != len(args.b):
-        parser.error(f"--A length ({len(args.A)}) must equal --b length ({len(args.b)})")
+        parser.error(
+            f"--A length ({len(args.A)}) must equal --b length ({len(args.b)})"
+        )
     if len(args.x0) != len(args.b):
-        parser.error(f"--x0 length ({len(args.x0)}) must equal --b length ({len(args.b)})")
+        parser.error(
+            f"--x0 length ({len(args.x0)}) must equal --b length ({len(args.b)})"
+        )
     if args.alpha_sweep_max <= args.alpha_sweep_min:
         parser.error("--alpha-sweep-max must be > --alpha-sweep-min")
     if args.alpha_sweep_num < 2:
@@ -100,7 +118,9 @@ def parse_dashboard_args(
     return args
 
 
-def cli_main(argv: list[str] | None = None, *, dashboard_builder=build_dashboard) -> None:
+def cli_main(
+    argv: list[str] | None = None, *, dashboard_builder=build_dashboard
+) -> None:
     """Build dashboard artifacts from CLI arguments."""
     args = parse_dashboard_args(argv)
     payload = compute_payload(args)

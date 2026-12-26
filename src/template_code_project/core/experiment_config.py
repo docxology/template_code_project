@@ -94,7 +94,9 @@ class ExperimentConfig:
         )
 
 
-def _coerce_float_tuple(values: Any, default: tuple[float, ...], field: str) -> tuple[float, ...]:
+def _coerce_float_tuple(
+    values: Any, default: tuple[float, ...], field: str
+) -> tuple[float, ...]:
     if values is None:
         return default
     if not values:
@@ -109,13 +111,19 @@ def _coerce_float_tuple(values: Any, default: tuple[float, ...], field: str) -> 
     return coerced or default
 
 
-def _coerce_matrix(values: Any, default: tuple[tuple[float, ...], ...], field: str) -> tuple[tuple[float, ...], ...]:
+def _coerce_matrix(
+    values: Any, default: tuple[tuple[float, ...], ...], field: str
+) -> tuple[tuple[float, ...], ...]:
     if values is None:
         return default
     if not values:
         _unsupported(field, values)
         return default
-    if isinstance(values, (list, tuple)) and values and isinstance(values[0], (list, tuple)):
+    if (
+        isinstance(values, (list, tuple))
+        and values
+        and isinstance(values[0], (list, tuple))
+    ):
         try:
             rows = [tuple(_require_float(item) for item in row) for row in values]
         except _MalformedExperimentValue:
@@ -144,7 +152,11 @@ def _coerce_float_field(field: str, value: Any, default: float) -> float:
 
 
 def _coerce_int_field(field: str, value: Any, default: int) -> int:
-    if isinstance(value, bool) or value is None or isinstance(value, (list, tuple, dict)):
+    if (
+        isinstance(value, bool)
+        or value is None
+        or isinstance(value, (list, tuple, dict))
+    ):
         _unsupported(field, value)
         return default
     if isinstance(value, int):
@@ -161,7 +173,9 @@ def _coerce_int_field(field: str, value: Any, default: int) -> int:
         return default
 
 
-def _coerce_int_tuple(values: Any, default: tuple[int, ...], field: str) -> tuple[int, ...]:
+def _coerce_int_tuple(
+    values: Any, default: tuple[int, ...], field: str
+) -> tuple[int, ...]:
     if values is None:
         return default
     if not values:
@@ -191,7 +205,9 @@ def _coerce_int_tuple(values: Any, default: tuple[int, ...], field: str) -> tupl
 
 
 def _coerce_benchmark_dimensions(values: Any) -> tuple[int, ...]:
-    dimensions = _coerce_int_tuple(values, _DEFAULT_BENCHMARK_DIMENSIONS, "benchmark_dimensions")
+    dimensions = _coerce_int_tuple(
+        values, _DEFAULT_BENCHMARK_DIMENSIONS, "benchmark_dimensions"
+    )
     if any(dimension < 1 for dimension in dimensions):
         # A sweep grid needs positive dimensions; negatives are meaningless.
         _unsupported("benchmark_dimensions", values)
@@ -232,18 +248,26 @@ def load_experiment_config(project_root: Path | None = None) -> ExperimentConfig
         initial_val = 0.0
     else:
         try:
-            initial_val = _require_float(raw_initial[0] if isinstance(raw_initial, (list, tuple)) else raw_initial)
+            initial_val = _require_float(
+                raw_initial[0]
+                if isinstance(raw_initial, (list, tuple))
+                else raw_initial
+            )
         except _MalformedExperimentValue:
             _unsupported("initial_point", raw_initial)
             initial_val = 0.0
 
     return ExperimentConfig(
-        step_sizes=_coerce_float_tuple(exp.get("step_sizes"), _DEFAULT_STEP_SIZES, "step_sizes"),
+        step_sizes=_coerce_float_tuple(
+            exp.get("step_sizes"), _DEFAULT_STEP_SIZES, "step_sizes"
+        ),
         quadratic_A=_coerce_matrix(exp.get("quadratic_A"), ((1.0,),), "quadratic_A"),
         quadratic_b=_coerce_float_tuple(exp.get("quadratic_b"), (1.0,), "quadratic_b"),
         initial_point=initial_val,
         max_iterations=_coerce_int_field(
-            "max_iterations", exp.get("max_iterations", _DEFAULT_MAX_ITERATIONS), _DEFAULT_MAX_ITERATIONS
+            "max_iterations",
+            exp.get("max_iterations", _DEFAULT_MAX_ITERATIONS),
+            _DEFAULT_MAX_ITERATIONS,
         ),
         tolerance=_coerce_float_field("tolerance", exp.get("tolerance", 1e-8), 1e-8),
         convergence_tolerance=_coerce_float_field(
@@ -252,10 +276,16 @@ def load_experiment_config(project_root: Path | None = None) -> ExperimentConfig
             1e-8,
         ),
         stability_starting_points=_coerce_float_tuple(
-            exp.get("stability_starting_points"), _DEFAULT_STABILITY_STARTING, "stability_starting_points"
+            exp.get("stability_starting_points"),
+            _DEFAULT_STABILITY_STARTING,
+            "stability_starting_points",
         ),
         stability_step_sizes=_coerce_float_tuple(
-            exp.get("stability_step_sizes"), _DEFAULT_STABILITY_STEP_SIZES, "stability_step_sizes"
+            exp.get("stability_step_sizes"),
+            _DEFAULT_STABILITY_STEP_SIZES,
+            "stability_step_sizes",
         ),
-        benchmark_dimensions=_coerce_benchmark_dimensions(exp.get("benchmark_dimensions")),
+        benchmark_dimensions=_coerce_benchmark_dimensions(
+            exp.get("benchmark_dimensions")
+        ),
     )

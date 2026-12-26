@@ -171,7 +171,9 @@ def compute_complexity_profile(
         err = abs(obj_val - f_star)
         log_errors.append(float(np.log10(max(err, 1e-16))))
 
-        theoretical_complexity.append(compute_theoretical_complexity(alpha, hessian_scale))
+        theoretical_complexity.append(
+            compute_theoretical_complexity(alpha, hessian_scale)
+        )
         contraction_factors.append(compute_contraction_factor(alpha, hessian_scale))
 
     return {
@@ -372,7 +374,10 @@ def generate_complexity_visualization(
     # ------------------------------------------------------------------
     # Panel 2 — Solution accuracy (log error)
     # ------------------------------------------------------------------
-    bar_colors_2 = [success_color if le < log_tol else theory_color if le < -3 else bar_color for le in log_errors]
+    bar_colors_2 = [
+        success_color if le < log_tol else theory_color if le < -3 else bar_color
+        for le in log_errors
+    ]
     bars2 = ax2.bar(
         range(len(step_sizes)),
         log_errors,
@@ -390,7 +395,9 @@ def generate_complexity_visualization(
     )
     ax2.set_xlabel("Step Size", fontsize=11, fontweight="medium")
     ax2.set_ylabel("log₁₀ |f(x) − f(x*)|")
-    ax2.set_title("Solution Accuracy\n(Lower = More Accurate)", fontsize=12, fontweight="bold")
+    ax2.set_title(
+        "Solution Accuracy\n(Lower = More Accurate)", fontsize=12, fontweight="bold"
+    )
     ax2.legend(loc="upper right", fontsize=9, framealpha=0.95)
     ax2.grid(True, alpha=0.3, axis="y")
     for bar, val in zip(bars2, log_errors):
@@ -462,7 +469,9 @@ def generate_complexity_visualization(
     )
     opt_alpha = optimal_step_size(primary_profile)
     ax4.axvline(
-        x=step_sizes.index(min(step_sizes, key=lambda a: abs(a - opt_alpha))) if step_sizes else 0,
+        x=step_sizes.index(min(step_sizes, key=lambda a: abs(a - opt_alpha)))
+        if step_sizes
+        else 0,
         color=VIZ_CONFIG["colors"]["success"],
         linestyle=":",
         linewidth=1.5,
@@ -514,7 +523,9 @@ def generate_complexity_visualization(
     # ------------------------------------------------------------------
     alpha_fine = np.linspace(0.001, max(stable_widths) * 1.05, 300)
     for p in profiles:
-        rho_curve = [compute_contraction_factor(float(a), p.hessian_scale) for a in alpha_fine]
+        rho_curve = [
+            compute_contraction_factor(float(a), p.hessian_scale) for a in alpha_fine
+        ]
         color = p.color or VIZ_CONFIG["colors"]["primary"]
         ax6.plot(
             alpha_fine,
@@ -561,7 +572,9 @@ def generate_complexity_visualization(
     plot_path = output_dir / "algorithm_complexity.png"
     dpi = VIZ_CONFIG["figure"]["dpi"]
     if not save_analysis_figure(project_root("src.figures"), plot_path, fig, dpi=dpi):
-        plt.savefig(plot_path, dpi=dpi, bbox_inches="tight", facecolor="white", edgecolor="none")
+        plt.savefig(
+            plot_path, dpi=dpi, bbox_inches="tight", facecolor="white", edgecolor="none"
+        )
     plt.close()
 
     logger.info("Saved algorithm complexity visualization to: %s", plot_path)

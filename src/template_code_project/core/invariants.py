@@ -95,8 +95,12 @@ class OptimizerSweepConfig:
         """Run for."""
         return gradient_descent(
             initial_point=self.x0(),
-            objective_func=lambda x: quadratic_function(x, A=self.A_array(), b=self.b_array()),
-            gradient_func=lambda x: compute_gradient(x, A=self.A_array(), b=self.b_array()),
+            objective_func=lambda x: quadratic_function(
+                x, A=self.A_array(), b=self.b_array()
+            ),
+            gradient_func=lambda x: compute_gradient(
+                x, A=self.A_array(), b=self.b_array()
+            ),
             max_iterations=self.max_iterations,
             tolerance=self.tolerance,
             step_size=alpha,
@@ -131,7 +135,9 @@ def convergence_invariants(cfg: OptimizerSweepConfig) -> list[InvariantResult]:
                     actual=float(np.linalg.norm(result.solution - x_star)),
                     expected=0.0,
                     tol=max(1e-3, 100 * cfg.tolerance),
-                    description=(f"||x_final − x*|| ≤ {max(1e-3, 100 * cfg.tolerance):.1e} with x* = A^{{-1}} b"),
+                    description=(
+                        f"||x_final − x*|| ≤ {max(1e-3, 100 * cfg.tolerance):.1e} with x* = A^{{-1}} b"
+                    ),
                 )
             )
             out.append(
@@ -150,7 +156,9 @@ def convergence_invariants(cfg: OptimizerSweepConfig) -> list[InvariantResult]:
                     kind="monotone_decreasing",
                     actual=history,
                     tol=1e-9,
-                    description=(f"objective history is monotone non-increasing for stable α={alpha:g}"),
+                    description=(
+                        f"objective history is monotone non-increasing for stable α={alpha:g}"
+                    ),
                 )
             )
     out.append(
@@ -183,7 +191,9 @@ def gradient_consistency_invariants(
     for i in range(n):
         e = np.zeros_like(x)
         e[i] = eps
-        g_fd[i] = (quadratic_function(x + e, A=A, b=b) - quadratic_function(x - e, A=A, b=b)) / (2.0 * eps)
+        g_fd[i] = (
+            quadratic_function(x + e, A=A, b=b) - quadratic_function(x - e, A=A, b=b)
+        ) / (2.0 * eps)
     return [
         InvariantResult(
             name="gradient_finite_difference_agreement",

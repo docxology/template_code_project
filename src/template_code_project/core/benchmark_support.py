@@ -105,13 +105,22 @@ def run_quadratic_benchmark(
     measurements = tuple(_time_one(size, repeats) for size in input_sizes)
 
     # Deterministic re-computation to assert the objective is reproducible.
-    repeated = {m.input_size: float(quadratic_function(_fixed_input(m.input_size))) for m in measurements}
+    repeated = {
+        m.input_size: float(quadratic_function(_fixed_input(m.input_size)))
+        for m in measurements
+    }
 
     checks: dict[str, bool] = {
         "all_sizes_evaluated": len(measurements) == len(input_sizes),
-        "finite_objective_values": all(np.isfinite(m.objective_value) for m in measurements),
-        "repeat_budget_completed": all(m.calls == repeats and m.repeats == repeats for m in measurements),
-        "deterministic_objective": all(repeated[m.input_size] == m.objective_value for m in measurements),
+        "finite_objective_values": all(
+            np.isfinite(m.objective_value) for m in measurements
+        ),
+        "repeat_budget_completed": all(
+            m.calls == repeats and m.repeats == repeats for m in measurements
+        ),
+        "deterministic_objective": all(
+            repeated[m.input_size] == m.objective_value for m in measurements
+        ),
     }
 
     rubric_score = score_rubric(checks, _RUBRIC)
@@ -120,7 +129,9 @@ def run_quadratic_benchmark(
         passed=rubric_score.passed,
         score=int(rubric_score.score),
         max_score=int(rubric_score.max_score),
-        issues=tuple(f"failed check: {name}" for name in rubric_score.failed_dimensions),
+        issues=tuple(
+            f"failed check: {name}" for name in rubric_score.failed_dimensions
+        ),
     )
     return BenchmarkRun(
         measurements=measurements,
@@ -164,5 +175,7 @@ def write_benchmark_report(run: BenchmarkRun, output_path: Path) -> Path:
     """Write the benchmark payload as JSON and return the path."""
     output_path.parent.mkdir(parents=True, exist_ok=True)
     payload = benchmark_payload(run)
-    output_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    output_path.write_text(
+        json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     return output_path
