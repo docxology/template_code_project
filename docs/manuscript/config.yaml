@@ -132,3 +132,9 @@ experiment:
   stability_starting_points: [-5.0, 0.0, 5.0]
   stability_step_sizes: [0.01, 0.1, 0.5]
   benchmark_dimensions: [1, 2, 5]
+files:
+  - repository_overview.md
+  - 01_introduction.md
+  - 04_conclusion.md
+  - 07_scope_and_related_work.md
+  - 99_references.md

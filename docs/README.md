@@ -124,3 +124,10 @@ grep -r "from infrastructure\|import infrastructure" src/ || echo "Clean"
 - [docs/manuscript/AGENTS.md](docs/manuscript/AGENTS.md) — Manuscript directory rules and `{{VARIABLE}}` protocol
 - [output_conventions.md](output_conventions.md) — Output directory structure and regeneration
 - [Monorepo docs/](https://github.com/docxology/template/tree/main/docs/) — Repository-level documentation hub (measured file/subdirectory counts live in its generated `COUNTS.md`)
+
+## Repository standard
+
+- [Documentation index](documentation-index.md)
+- [Public-repository standard](repository-standard.md)
+- [Verification commands](verification.md)
+- [API index](api/index.md)

@@ -273,3 +273,7 @@ Default CI builds this template's wheel and runs focused behavioral tests. Furth
 hardening can add optimization stability across seeds and larger convergence sweeps. The complete suites and native/provider acceptance remain opt-in;
 see [monorepo functional CI and hardening](https://github.com/docxology/template/blob/main/docs/development/ci.md) for commands
 and the evidence each lane establishes.
+
+## License
+
+Released under the MIT License ([`LICENSE`](LICENSE)). Citation metadata is in [`CITATION.cff`](CITATION.cff).
