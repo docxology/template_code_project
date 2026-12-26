@@ -38,3 +38,5 @@ __all__ = [
     "gradient_consistency_invariants",
     "trajectory_invariants",
 ]
+
+__version__ = "3.0.0"
