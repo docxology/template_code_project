@@ -13,6 +13,10 @@ All notable changes to `template_code_project` are documented here. The format f
 - Report completed optimizer updates in publication metadata and include a
   sole converging variant in both convergence rankings.
 - Align CodeMeta and Zenodo versions with the package metadata.
+- Document that the vendored Docker assets are reference-only and must be
+  materialized at `infrastructure/docker/` before Compose use, add the root
+  `.python-version` runtime pin, and test the Dockerfile dependency `COPY`
+  inputs and materialized Compose build context offline.
 
 ## [3.0.0] - 2026-12-26
 
