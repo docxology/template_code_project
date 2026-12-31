@@ -34,16 +34,16 @@ def _unsupported(field: str, raw: Any) -> None:
     )
 
 
-def _require_float(value: Any) -> float:
+def _require_float(value: Any, *, positive: bool = False) -> float:
     """Return ``value`` as a finite float or raise the malformed sentinel."""
 
     if isinstance(value, bool) or not isinstance(value, (int, float, str)):
         raise _MalformedExperimentValue
     try:
         result = float(value)
-    except ValueError as exc:
+    except (ValueError, OverflowError) as exc:
         raise _MalformedExperimentValue from exc
-    if not math.isfinite(result):
+    if not math.isfinite(result) or (positive and result <= 0):
         raise _MalformedExperimentValue
     return result
 
@@ -95,7 +95,7 @@ class ExperimentConfig:
 
 
 def _coerce_float_tuple(
-    values: Any, default: tuple[float, ...], field: str
+    values: Any, default: tuple[float, ...], field: str, *, positive: bool = False
 ) -> tuple[float, ...]:
     if values is None:
         return default
@@ -104,7 +104,7 @@ def _coerce_float_tuple(
         return default
     items = values if isinstance(values, (list, tuple)) else (values,)
     try:
-        coerced = tuple(_require_float(item) for item in items)
+        coerced = tuple(_require_float(item, positive=positive) for item in items)
     except _MalformedExperimentValue:
         _unsupported(field, values)
         return default
@@ -140,37 +140,31 @@ def _coerce_matrix(
     return default
 
 
-def _coerce_float_field(field: str, value: Any, default: float) -> float:
-    if isinstance(value, (list, tuple, dict)):
-        _unsupported(field, value)
-        return default
+def _coerce_tolerance(field: str, value: Any, default: float) -> float:
     try:
-        return _require_float(value)
+        return _require_float(value, positive=True)
     except _MalformedExperimentValue:
         _unsupported(field, value)
         return default
 
 
-def _coerce_int_field(field: str, value: Any, default: int) -> int:
+def _coerce_positive_int(field: str, value: Any, default: int) -> int:
     if (
         isinstance(value, bool)
-        or value is None
-        or isinstance(value, (list, tuple, dict))
+        or not isinstance(value, (int, float, str))
+        or (isinstance(value, float) and not value.is_integer())
     ):
         _unsupported(field, value)
         return default
-    if isinstance(value, int):
-        return value
-    if isinstance(value, float):
-        if value.is_integer():
-            return int(value)
-        _unsupported(field, value)
-        return default
     try:
-        return int(value)
-    except (TypeError, ValueError):
+        result = int(value)
+    except (ValueError, OverflowError):
         _unsupported(field, value)
         return default
+    if result <= 0:
+        _unsupported(field, value)
+        return default
+    return result
 
 
 def _coerce_int_tuple(
@@ -257,22 +251,23 @@ def load_experiment_config(project_root: Path | None = None) -> ExperimentConfig
             _unsupported("initial_point", raw_initial)
             initial_val = 0.0
 
+    tolerance = _coerce_tolerance("tolerance", exp.get("tolerance", 1e-8), 1e-8)
     return ExperimentConfig(
         step_sizes=_coerce_float_tuple(
-            exp.get("step_sizes"), _DEFAULT_STEP_SIZES, "step_sizes"
+            exp.get("step_sizes"), _DEFAULT_STEP_SIZES, "step_sizes", positive=True
         ),
         quadratic_A=_coerce_matrix(exp.get("quadratic_A"), ((1.0,),), "quadratic_A"),
         quadratic_b=_coerce_float_tuple(exp.get("quadratic_b"), (1.0,), "quadratic_b"),
         initial_point=initial_val,
-        max_iterations=_coerce_int_field(
+        max_iterations=_coerce_positive_int(
             "max_iterations",
             exp.get("max_iterations", _DEFAULT_MAX_ITERATIONS),
             _DEFAULT_MAX_ITERATIONS,
         ),
-        tolerance=_coerce_float_field("tolerance", exp.get("tolerance", 1e-8), 1e-8),
-        convergence_tolerance=_coerce_float_field(
+        tolerance=tolerance,
+        convergence_tolerance=_coerce_tolerance(
             "convergence_tolerance",
-            exp.get("convergence_tolerance", exp.get("tolerance", 1e-8)),
+            exp.get("convergence_tolerance", tolerance),
             1e-8,
         ),
         stability_starting_points=_coerce_float_tuple(
@@ -284,6 +279,7 @@ def load_experiment_config(project_root: Path | None = None) -> ExperimentConfig
             exp.get("stability_step_sizes"),
             _DEFAULT_STABILITY_STEP_SIZES,
             "stability_step_sizes",
+            positive=True,
         ),
         benchmark_dimensions=_coerce_benchmark_dimensions(
             exp.get("benchmark_dimensions")

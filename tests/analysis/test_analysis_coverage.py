@@ -169,8 +169,30 @@ class TestExtractMetadataExtended:
         }
         meta = extract_optimization_metadata(results)
         assert meta is not None
-        assert meta["iterations_to_convergence"] == 4
+        assert meta["iterations_to_convergence"] == results[0.1].iterations == 5
         assert meta["convergence_rate"] > 0
+
+    @pytest.mark.parametrize(("start", "updates"), [(1.0, 0), (0.0, 1)])
+    def test_publication_counts_updates_after_the_initial_state(
+        self, tmp_path: Path, start: float, updates: int
+    ) -> None:
+        cfg = ExperimentConfig(initial_point=start, step_sizes=(1.0,))
+        results = analysis_mod.run_convergence_experiment(config=cfg)
+        result = results[1.0]
+        assert result.iterations == updates
+        assert len(result.objective_history or []) == updates + 1
+
+        metadata = extract_optimization_metadata(results)
+        assert metadata is not None
+        assert metadata["iterations_to_convergence"] == updates
+        save_publishing_materials(metadata)
+        output = tmp_path / "output" / "citations"
+        stored = json.loads(
+            (output / "optimization_metadata.json").read_text(encoding="utf-8")
+        )
+        assert stored["iterations_to_convergence"] == updates
+        summary = (output / "publication_summary.md").read_text(encoding="utf-8")
+        assert f"**Iterations:** {updates}" in summary.splitlines()
 
     def test_returns_none_on_bad_results(self):
         class BadResult:

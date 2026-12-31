@@ -384,6 +384,8 @@ class TestCompareAlgorithms:
             results=pre, config=cfg, stability_check=False, time_runs=False
         )
         assert result.convergence_summary == pytest.approx(50.0)  # 1/2 converged
+        assert result.fastest_convergence == result.slowest_convergence
+        assert result.slowest_convergence == result.best_variant.name
 
     def test_compare_convergence_summary_all_converged(self):
         """convergence_summary is 100 when all variants converge."""
@@ -474,6 +476,19 @@ class TestCompareAlgorithms:
             results=pre, config=cfg, stability_check=False, time_runs=False
         )
         assert result.variants[0].convergence_rate == 0.0
+
+    @pytest.mark.parametrize(("step", "converges"), [(1.0, True), (2.5, False)])
+    def test_single_variant_convergence_extremes(
+        self, step: float, converges: bool
+    ) -> None:
+        from template_code_project.analysis import compare_algorithms
+
+        cfg = ExperimentConfig(step_sizes=(step,), max_iterations=5)
+        result = compare_algorithms(config=cfg, stability_check=False, time_runs=False)
+
+        assert result.best_variant.converged is converges
+        expected = result.best_variant.name if converges else "none"
+        assert result.fastest_convergence == result.slowest_convergence == expected
 
     def test_compare_fastest_slowest_convergence(self):
         """fastest_convergence and slowest_convergence names are populated."""
