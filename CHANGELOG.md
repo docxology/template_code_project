@@ -6,6 +6,14 @@ All notable changes to `template_code_project` are documented here. The format f
 
 ## [Unreleased]
 
+### Fixed
+
+- Warn and use field defaults for nonpositive iteration limits, tolerances and
+  step sizes before starting optimization.
+- Report completed optimizer updates in publication metadata and include a
+  sole converging variant in both convergence rankings.
+- Align CodeMeta and Zenodo versions with the package metadata.
+
 ## [3.0.0] - 2026-12-26
 
 ### Added

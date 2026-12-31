@@ -122,6 +122,81 @@ class TestMalformedExperimentValues:
         assert cfg == ExperimentConfig()
         assert any("experiment." in record.getMessage() for record in caplog.records)
 
+    @pytest.mark.parametrize(
+        ("field", "raw"),
+        [
+            ("max_iterations", "0"),
+            ("max_iterations", "-2.0"),
+            ("max_iterations", "'-3'"),
+            ("max_iterations", "true"),
+            ("tolerance", "0.0"),
+            ("tolerance", "'-0.01'"),
+            ("tolerance", "9" * 400),
+            ("convergence_tolerance", "-0.0"),
+            ("convergence_tolerance", "-1"),
+            ("step_sizes", "0"),
+            ("step_sizes", "[0.2, -0.1]"),
+            ("step_sizes", "['0', 0.5]"),
+            ("stability_step_sizes", "-1"),
+            ("stability_step_sizes", "[0.1, 0.0]"),
+            ("stability_step_sizes", "['-0.1', 1]"),
+        ],
+    )
+    def test_invalid_optimizer_parameter_resets_only_its_field(
+        self, tmp_path: Path, caplog: pytest.LogCaptureFixture, field: str, raw: str
+    ) -> None:
+        root = self._write(
+            tmp_path, f"experiment:\n  {field}: {raw}\n  initial_point: -2.0"
+        )
+        with caplog.at_level(logging.WARNING):
+            cfg = load_experiment_config(root)
+        assert cfg == ExperimentConfig(initial_point=-2.0)
+        warnings = [
+            record.getMessage()
+            for record in caplog.records
+            if "experiment." in record.getMessage()
+        ]
+        assert len(warnings) == 1
+        assert f"experiment.{field}:" in warnings[0]
+        assert cfg.to_sweep_config().run_for(cfg.step_sizes[0]).converged
+
+    def test_positive_controls_preserve_signed_inputs_and_inherited_tolerance(
+        self, tmp_path: Path, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        root = self._write(
+            tmp_path,
+            """experiment:
+  max_iterations: 1.0
+  step_sizes: '0.25'
+  stability_step_sizes: [0.1, '2.5']
+  tolerance: '1e-12'
+  initial_point: -1
+  stability_starting_points: [-1, 0]
+  quadratic_b: [0]
+""",
+        )
+        with caplog.at_level(logging.WARNING):
+            cfg = load_experiment_config(root)
+        assert cfg.max_iterations == 1
+        assert cfg.tolerance == cfg.convergence_tolerance == 1e-12
+        assert cfg.step_sizes == (0.25,)
+        assert cfg.stability_step_sizes == (0.1, 2.5)
+        assert cfg.initial_point == -1.0
+        assert cfg.stability_starting_points == (-1.0, 0.0)
+        assert cfg.quadratic_b == (0.0,)
+        assert not any("experiment." in r.getMessage() for r in caplog.records)
+
+    def test_invalid_explicit_convergence_tolerance_uses_its_own_default(
+        self, tmp_path: Path
+    ) -> None:
+        root = self._write(
+            tmp_path,
+            "experiment:\n  tolerance: 0.01\n  convergence_tolerance: 0",
+        )
+        cfg = load_experiment_config(root)
+        assert cfg.tolerance == 0.01
+        assert cfg.convergence_tolerance == ExperimentConfig().convergence_tolerance
+
     def test_nonintegral_dimension_does_not_truncate_but_valid_values_apply(
         self, tmp_path: Path, caplog: pytest.LogCaptureFixture
     ) -> None:

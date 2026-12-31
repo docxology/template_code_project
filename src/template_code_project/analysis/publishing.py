@@ -28,7 +28,6 @@ def extract_optimization_metadata(
         best_step_size = min(results.keys(), key=lambda k: results[k].objective_value)
         best_result = results[best_step_size]
         objective_history: list[float] = best_result.objective_history or []
-        iterations_to_convergence = len(objective_history)
         convergence_rate = (
             abs(objective_history[-1] - objective_history[0]) / len(objective_history)
             if len(objective_history) >= 2
@@ -44,7 +43,7 @@ def extract_optimization_metadata(
             "step_sizes_tested": list(results.keys()),
             "best_step_size": best_step_size,
             "final_objective": best_result.objective_value,
-            "iterations_to_convergence": iterations_to_convergence,
+            "iterations_to_convergence": best_result.iterations,
             "convergence_rate": convergence_rate,
             "analysis_type": "Numerical Optimization",
             "methodology": "Gradient descent with fixed step sizes",

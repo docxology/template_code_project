@@ -338,9 +338,7 @@ def compare_algorithms(
 
     converged_by_iter = sorted(converged_variants, key=lambda v: v.iterations)
     fastest_convergence = converged_by_iter[0].name if converged_by_iter else "none"
-    slowest_convergence = (
-        converged_by_iter[-1].name if len(converged_by_iter) > 1 else "none"
-    )
+    slowest_convergence = converged_by_iter[-1].name if converged_by_iter else "none"
 
     ranking_table = [
         {
