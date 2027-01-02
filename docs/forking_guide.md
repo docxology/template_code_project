@@ -122,4 +122,4 @@ numerical, fork that one instead.
 - [`testing_philosophy.md`](testing_philosophy.md) — zero-mock standard
 - [`output_inventory.md`](output_inventory.md) — producer/consumer graph
 - [`troubleshooting.md`](troubleshooting.md) — symptom-driven fixes
-- [`../../../scripts/audit/check_template_drift.py`](https://github.com/docxology/template/blob/main/blob/main/scripts/audit/check_template_drift.py) — the drift checker
+- [`../../../scripts/audit/check_template_drift.py`](https://github.com/docxology/template/blob/main/scripts/audit/check_template_drift.py) — the drift checker
